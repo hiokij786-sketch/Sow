@@ -55,6 +55,7 @@ export default function ToolStudio(){
   if(slug==='meme-generator'){x.textAlign='center';x.font='bold '+n('fontSize',64)+'px Impact,Arial';x.lineWidth=5;x.strokeStyle='black';x.fillStyle=s('color','#fff');[s('top','TOP TEXT'),s('bottom','BOTTOM TEXT')].forEach((t,j)=>{const y=j===0?70:ch-25;x.strokeText(t.toUpperCase(),cw/2,y);x.fillText(t.toUpperCase(),cw/2,y);});}
  },[slug,v]);
  useEffect(()=>{try{draw();}catch(e){setError(e instanceof Error?e.message:'Preview error');}},[draw,info]);
+ useEffect(()=>{try{const old=JSON.parse(localStorage.getItem('sow-recent')||'[]') as string[];localStorage.setItem('sow-recent',JSON.stringify([slug,...old.filter(x=>x!==slug)].slice(0,10)));}catch{}},[slug]);
  const load=async(f?:File)=>{if(!f)return;setError('');try{const u=URL.createObjectURL(f),i=await imgLoad(u);source.current=i;setInfo({width:i.naturalWidth,height:i.naturalHeight,bytes:f.size,type:f.type});setName(f.name.replace(/\.[^.]+$/,'')||'sow-image');URL.revokeObjectURL(u);}catch(e){setError(e instanceof Error?e.message:'Cannot load image');}};
  const reset=()=>{source.current=null;setBatchFiles([]);setInfo(null);setError('');setAscii('');if(canvasRef.current){canvasRef.current.width=1;canvasRef.current.height=1;}};
  const exportFile=async()=>{const c=canvasRef.current;if(!c)return;setBusy(true);setError('');try{
