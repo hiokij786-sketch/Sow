@@ -134,3 +134,5 @@ html,body{background:#111110;color:#f7f5f2}
 .auth-password-toggle:hover{background:#f26a2117;color:#f26a21}
 .auth-password-toggle:focus-visible{outline:2px solid #f26a21;outline-offset:1px}
 .auth-form .auth-password-wrap input:focus{border-color:#f26a21;box-shadow:0 0 0 4px #f26a211a}
+
+.admin-metrics{margin:18px 0 22px}.admin-accounts{padding:18px}.admin-accounts .list-toolbar{padding:0 2px 14px}.admin-error{margin:12px 0}.admin-accounts .table-scroll{overflow-x:auto}.admin-accounts .data-table{min-width:650px}
