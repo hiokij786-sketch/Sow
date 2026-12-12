@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, Sparkles, ShieldCheck, Heart, ArrowUpRight, Sun, Moon, Menu, X, Image as ImageIcon, WandSparkles, Zap, ChevronRight, Command } from 'lucide-react';
 import { categories, tools } from '@/lib/tools';
@@ -10,6 +10,9 @@ export default function HomePage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('All tools');
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoritesReady, setFavoritesReady] = useState(false);
+  useEffect(() => { try { const saved = localStorage.getItem('sow-favorites'); if (saved) setFavorites(JSON.parse(saved)); } catch {} finally { setFavoritesReady(true); } }, []);
+  useEffect(() => { if (favoritesReady) localStorage.setItem('sow-favorites', JSON.stringify(favorites)); }, [favorites, favoritesReady]);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [dark, setDark] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
