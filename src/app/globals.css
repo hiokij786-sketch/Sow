@@ -124,3 +124,13 @@ html,body{background:#111110;color:#f7f5f2}
 @media(max-width:1100px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-card{min-height:150px}.main-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.content-wrap{padding:22px 15px 34px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric-card{min-height:132px;padding:15px}.metric-value{font-size:21px;margin:14px 0 8px}.metric-top{font-size:11px}.main-grid{grid-template-columns:minmax(0,1fr);gap:12px}.panel{padding:18px}.revenue-panel{padding:18px 14px}.revenue-panel .panel-heading h2{font-size:17px}.chart-wrap{height:260px}.performance-panel{grid-template-columns:minmax(0,1fr);gap:17px;min-height:0;padding:22px}.performance-panel>.panel-heading,.performance-panel>.text-link{grid-column:auto}.health-score{padding-bottom:15px}.health-list{gap:15px}.lower-grid{grid-template-columns:minmax(0,1fr)}.topbar{background:#151413}.date-select{background:#211f1c}.quick-actions{gap:8px}.quick-action{font-size:10px}}
 @media(max-width:420px){.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric-card{min-height:120px;padding:12px}.metric-value{font-size:18px}.chart-wrap{height:225px}.performance-panel{padding:18px}.score-ring{width:72px;height:72px}.panel-heading h2{font-size:14px}}
+
+/* Keep login branding aligned with Sow's orange identity and expose password visibility. */
+.auth-brand .brand-mark,.auth-mobile-brand .brand-mark{background:#f26a21!important;color:#fff;box-shadow:0 7px 20px #f26a2133;border-radius:12px}
+.auth-brand .brand-name span,.auth-mobile-brand .brand-name span{color:#f26a21!important}
+.auth-password-wrap{position:relative;width:100%;display:flex;align-items:center}
+.auth-form .auth-password-wrap input{width:100%;padding-right:48px}
+.auth-password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#a9a19a;transition:background .15s,color .15s}
+.auth-password-toggle:hover{background:#f26a2117;color:#f26a21}
+.auth-password-toggle:focus-visible{outline:2px solid #f26a21;outline-offset:1px}
+.auth-form .auth-password-wrap input:focus{border-color:#f26a21;box-shadow:0 0 0 4px #f26a211a}
