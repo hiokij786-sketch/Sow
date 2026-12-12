@@ -1,21 +1,21 @@
 # Sow Business Manager
 
-A responsive SaaS workspace for small businesses, built with Next.js and Supabase. The production app uses Supabase Auth and organization-scoped data access; the local sample workspace is explicitly illustrative and is not used as a production data fallback.
+A responsive Next.js business-management MVP for the Sow workspace. The dashboard and CRUD flows can be previewed in **sample mode**. Configure Supabase to enable authentication and tenant-scoped cloud saves.
 
-## Current features
+## Included
 
-- Overview dashboard with revenue, expenses, profit, receivables, and monthly charts.
-- Sales and invoices with subtotal, discount, tax calculation, print view, and optional inventory linkage. Linked invoice quantities decrement stock and edits/deletes reconcile it.
-- Customers, inventory/products, expenses, team records, and tasks with create/edit/delete, search, and CSV export.
-- Finance and reports views, full-workspace JSON backup, mobile navigation, and white/black/orange branding.
-- Supabase email/password sign-up, sign-in, password reset, organization onboarding, tenant membership, role management, email-bound invitations, and RLS-protected workspace persistence.
-- Read-only `viewer` membership policies and secure SQL functions for team access.
-- SEO metadata, canonical URL, Open Graph/Twitter cards, JSON-LD software metadata, a web manifest, robots rules, sitemap, app icons, and a branded 404 page. Google Search Console is intentionally not connected or verified.
+- Dashboard with revenue, expense, profit, receivables, and monthly transaction charts derived from workspace data.
+- Sales/invoice, expense, customer, product/inventory, team, and task CRUD with search, edit, delete, and CSV export.
+- Invoice subtotal, discount, and tax-rate calculations; the print action opens a print-ready document that can be saved as PDF from the browser print dialog.
+- Finance and basic reports, responsive navigation, empty/loading states, and mobile layouts.
+- Supabase email/password sign-up, sign-in, password reset, organization onboarding, and JSON workspace cloud persistence when environment variables are present.
+- Tenant-aware schema and row-level security policies in the ordered migrations under `supabase/migrations/`.
+- A transparent local data-summary assistant; this is **not** an AI integration.
+- SEO metadata, canonical URL, Open Graph/Twitter tags, SoftwareApplication JSON-LD, web manifest, robots, sitemap, app icons, and a branded 404. Google Search Console has not been connected or verified.
 
-## Requirements and local setup
+## Run locally
 
-- Node.js 20.9+ (Node 24 is used by the current Vercel project)
-- npm
+Requirements: Node.js 20.9+ and npm.
 
 ```bash
 npm install
@@ -23,23 +23,24 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The app can be opened without Supabase environment variables in **development** using a clearly labeled, local illustrative sample workspace. Production does not silently fall back to sample data; when Supabase is not configured, it shows a setup checklist instead.
+Without Supabase variables, development mode opens an illustrative sample workspace saved in this browser's local storage. Do not put real company data in sample mode. A production build without Supabase configuration does not fabricate cloud saves and instead shows setup guidance.
 
-## Environment variables
+## Enable Supabase
 
-`.env.example` documents the public values:
+The migrations under `supabase/migrations/` have been applied to the existing **Sow** Supabase project (`pomzyhderuitipjdtnkr`). They create organization, membership, business data, and workspace snapshot tables, with RLS policies that scope company-owned records to the matching organization. Viewer access is read-only and security-definer helpers use a locked search path. The sign-up trigger creates an organization and owner membership for each new account.
 
-- `NEXT_PUBLIC_SUPABASE_URL`: the existing Supabase project URL.
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the Supabase publishable/anon key. This is designed for client use when protected by RLS.
-- `NEXT_PUBLIC_SITE_URL`: canonical public website origin, currently `https://sowtools.vercel.app`.
+1. In Supabase Project Settings → API, copy the project's URL and **publishable/anon** key into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `.env.example`).
+2. Check Supabase Auth email confirmation and add local/Vercel site URLs to the allowed redirect URLs.
+3. Restart the dev server or redeploy after setting environment variables.
+4. Create an account in the app to create a company workspace.
 
-Never put a Supabase `service_role`/secret key in a `NEXT_PUBLIC_*` variable, browser code, or Git. Current app features do not upload user files to Supabase Storage, so no Storage bucket or Storage secret is required.
+Never put a `service_role` or secret key in a `NEXT_PUBLIC_*` variable, browser code, or Git. Current app features do not upload user files to Supabase Storage, so no Storage secret is required.
 
-## Supabase schema and migrations
+The interactive first release stores module state in the RLS-protected `workspace_snapshots` table; the migrations also create normalized tables for the planned module-by-module data migration. Do not treat sample mode as proof of cloud CRUD behavior; verify with a test Supabase account before customer use.
 
-The migration history is tracked under `supabase/migrations/`. It creates organization and membership tables, the structured business tables, workspace snapshots, row-level policies, secure invitations, and role-aware access functions. The current app persists its interactive module state as a tenant-scoped `workspace_snapshots` record; structured tables are present for the staged module-by-module migration from snapshots to paginated table workflows.
+## SEO origin
 
-These migrations have been applied to the existing Supabase project **Sow** (`pomzyhderuitipjdtnkr`). Auth, database, and REST health were verified as healthy. For a separate environment, apply the ordered migration files using the Supabase CLI or migration tooling before enabling production sign-in.
+`NEXT_PUBLIC_SITE_URL` controls canonical metadata, `robots.txt`, and `sitemap.xml`. It defaults to `https://sowtools.vercel.app` and is documented in `.env.example`. The app currently publishes only its root page in the sitemap. Search Console is intentionally left untouched: no verification code was added and no sitemap was submitted.
 
 ## Quality checks
 
@@ -51,12 +52,12 @@ npm run build
 npm run check
 ```
 
-There is no automated browser-test suite in this repository yet. Do not treat the illustrative sample data as proof of cloud CRUD behavior; verify cloud features using a test Supabase account before customer use.
+There is no automated browser-test suite in this repository yet.
 
 ## Existing Vercel project
 
-The existing Vercel project is **sow**, using the repository root, the Next.js framework, `npm install`, and `npm run build`. Public Supabase environment references are configured in the Vercel project. Deployments have been created from this existing GitHub repository and branch; the current project setting has automatic Git-triggered deployments disabled, so a Vercel project owner must enable Git deployments for future pushes to deploy without a manual trigger.
+The existing Vercel project is **sow**, linked to this GitHub repository and using Next.js, `npm install`, and `npm run build`. The project is active and has public Supabase URL/publishable-key environment variables configured. Git-triggered deployments are currently disabled in project settings; future pushes will not automatically deploy until the Vercel project owner enables them. Deployments can still be started manually from the existing project.
 
-## Scope notes
+## Product scope
 
-The current app is an early SaaS release, not a complete enterprise suite. Payroll/attendance, supplier purchasing workflows, branch inventory operations, campaign attribution, payment/billing integration, and conversion of all snapshot-based modules to paginated structured-table queries are not included. The app does not fabricate cloud API results when the backend is unavailable. Validate applicable tax and compliance rules with a qualified professional before relying on invoices for statutory reporting.
+This is a functional first release, not the complete enterprise scope. Payroll/attendance, supplier purchasing, branch operations, inventory movement workflows, campaign attribution, live AI integration, PDF/Excel report bundles, and production billing are not included. The interface identifies unavailable features rather than fabricating results. Validate applicable tax and compliance rules with a qualified professional before relying on invoice calculations for statutory reporting.
