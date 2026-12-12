@@ -36,7 +36,9 @@ export default function Home() {
     setNotice("");
     setResult(null);
     setResultUrl("");
-    const isHeic = /\\.(heic|heif)$/i.test(next.name) || /image\\/(heic|heif)/i.test(next.type);
+    const lowerName = next.name.toLowerCase();
+    const lowerType = next.type.toLowerCase();
+    const isHeic = lowerName.endsWith(".heic") || lowerName.endsWith(".heif") || lowerType === "image/heic" || lowerType === "image/heif";
     if (!next.type.startsWith("image/") && !isHeic && next.type !== "") {
       setError("Please choose a valid image file.");
       return;
@@ -53,7 +55,7 @@ export default function Home() {
         const converted = await heicModule.default({ blob: next, toType: "image/jpeg", quality: 0.94 });
         const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
         if (!jpegBlob || !jpegBlob.size) throw new Error("HEIC conversion returned an empty image.");
-        const jpegName = next.name.replace(/\\.(heic|heif)$/i, "") + ".jpg";
+        const jpegName = next.name.substring(0, next.name.lastIndexOf(".")) + ".jpg";
         selectedFile = new File([jpegBlob], jpegName, { type: "image/jpeg", lastModified: Date.now() });
         setNotice("HEIC image converted for browser compatibility. You can now compress and download it.");
       } catch {
