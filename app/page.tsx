@@ -30,13 +30,14 @@ export default function Home() {
     if (resultUrl) URL.revokeObjectURL(resultUrl);
   }, [preview, resultUrl]);
 
-  function chooseFile(next: File | undefined) {
+  async function chooseFile(next: File | undefined) {
     if (!next) return;
     setError("");
     setNotice("");
     setResult(null);
     setResultUrl("");
-    if (!next.type.startsWith("image/")) {
+    const isHeic = /\\.(heic|heif)$/i.test(next.name) || /image\\/(heic|heif)/i.test(next.type);
+    if (!next.type.startsWith("image/") && !isHeic && next.type !== "") {
       setError("Please choose a valid image file.");
       return;
     }
@@ -44,8 +45,27 @@ export default function Home() {
       setError("This image is larger than 30 MB. Please choose a smaller file.");
       return;
     }
-    setFile(next);
-    setPreview(URL.createObjectURL(next));
+    let selectedFile = next;
+    if (isHeic) {
+      setBusy(true);
+      try {
+        const heicModule = await import("heic2any");
+        const converted = await heicModule.default({ blob: next, toType: "image/jpeg", quality: 0.94 });
+        const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
+        if (!jpegBlob || !jpegBlob.size) throw new Error("HEIC conversion returned an empty image.");
+        const jpegName = next.name.replace(/\\.(heic|heif)$/i, "") + ".jpg";
+        selectedFile = new File([jpegBlob], jpegName, { type: "image/jpeg", lastModified: Date.now() });
+        setNotice("HEIC image converted for browser compatibility. You can now compress and download it.");
+      } catch {
+        setError("This HEIC/HEIF image could not be converted. Please try another copy of the photo.");
+        setBusy(false);
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    setFile(selectedFile);
+    setPreview(URL.createObjectURL(selectedFile));
     setDimensions("");
   }
 
