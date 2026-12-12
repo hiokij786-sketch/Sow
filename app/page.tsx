@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Search, Sparkles, ShieldCheck, Heart, ArrowUpRight, Sun, Moon, Menu, X, Image as ImageIcon, WandSparkles, Zap, ChevronRight, Command } from 'lucide-react';
 import { categories, tools } from '@/lib/tools';
+import AdSlot from '@/components/ad-slot';
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
@@ -55,6 +56,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="mx-auto mb-10 max-w-7xl px-5 sm:px-8"><AdSlot slot="top-banner"/></div>
       <section id="tools" className="mx-auto max-w-7xl scroll-mt-24 px-5 pb-20 sm:px-8">
         <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div><p className="mb-2 text-[11px] font-bold uppercase tracking-[2px] text-indigo-600">THE TOOLBOX</p><h2 className="text-3xl font-semibold tracking-[-1.3px] sm:text-4xl">Find your next tool.</h2><p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Everything you need, neatly in one place.</p></div>
