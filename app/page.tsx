@@ -31,44 +31,76 @@ export default function Home() {
   }, [preview, resultUrl]);
 
   async function chooseFile(next: File | undefined) {
-    if (!next) return;
+    if (!next || busy) return;
     setError("");
     setNotice("");
     setResult(null);
     setResultUrl("");
-    const lowerName = next.name.toLowerCase();
-    const lowerType = next.type.toLowerCase();
-    const isHeic = lowerName.endsWith(".heic") || lowerName.endsWith(".heif") || lowerType === "image/heic" || lowerType === "image/heif";
-    if (!next.type.startsWith("image/") && !isHeic && next.type !== "") {
-      setError("Please choose a valid image file.");
+
+    if (next.size === 0) {
+      setError("This file is empty. Please choose another image.");
       return;
     }
     if (next.size > 30 * 1024 * 1024) {
       setError("This image is larger than 30 MB. Please choose a smaller file.");
       return;
     }
+
+    setBusy(true);
     let selectedFile = next;
-    if (isHeic) {
-      setBusy(true);
-      try {
+    try {
+      // Some phones provide HEIC/HEIF files with a blank or generic MIME type.
+      // Inspect the ISO-BMFF file signature instead of relying on the filename.
+      const header = new Uint8Array(await next.slice(0, 64).arrayBuffer());
+      const signature = String.fromCharCode(...header);
+      const isHeifContainer = signature.slice(4, 8) === "ftyp";
+      const brands = signature.slice(8);
+      const hasHeifBrand = /heic|heix|hevc|hevx|heim|heis|mif1|msf1/i.test(brands);
+      const lowerName = next.name.toLowerCase();
+      const lowerType = next.type.toLowerCase();
+      const isHeic = lowerName.endsWith(".heic") || lowerName.endsWith(".heif") ||
+        lowerType.includes("heic") || lowerType.includes("heif") ||
+        (isHeifContainer && hasHeifBrand);
+
+      if (!next.type.startsWith("image/") && !isHeic && next.type !== "") {
+        throw new Error("Please choose an image file (JPG, PNG, WebP, GIF, HEIC or HEIF).");
+      }
+
+      if (isHeic) {
         const heicModule = await import("heic2any");
         const converted = await heicModule.default({ blob: next, toType: "image/jpeg", quality: 0.94 });
         const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
         if (!jpegBlob || !jpegBlob.size) throw new Error("HEIC conversion returned an empty image.");
-        const jpegName = next.name.substring(0, next.name.lastIndexOf(".")) + ".jpg";
-        selectedFile = new File([jpegBlob], jpegName, { type: "image/jpeg", lastModified: Date.now() });
-        setNotice("HEIC image converted for browser compatibility. You can now compress and download it.");
-      } catch {
-        setError("This HEIC/HEIF image could not be converted. Please try another copy of the photo.");
-        setBusy(false);
-        return;
-      } finally {
-        setBusy(false);
+        const baseName = next.name.replace(/\.[^.]+$/, "") || "sow-image";
+        selectedFile = new File([jpegBlob], baseName + ".jpg", { type: "image/jpeg", lastModified: Date.now() });
+        setNotice("HEIC/HEIF photo converted to JPG and is ready to compress.");
       }
+
+      // Validate that the browser can actually decode the selected/converted file
+      // before displaying it as a successful upload.
+      if (typeof createImageBitmap === "function") {
+        const bitmap = await createImageBitmap(selectedFile);
+        bitmap.close();
+      } else {
+        await new Promise<void>((resolve, reject) => {
+          const testUrl = URL.createObjectURL(selectedFile);
+          const image = new Image();
+          image.onload = () => { URL.revokeObjectURL(testUrl); resolve(); };
+          image.onerror = () => { URL.revokeObjectURL(testUrl); reject(new Error("Your browser cannot read this image. Try exporting it as JPG or PNG.")); };
+          image.src = testUrl;
+        });
+      }
+
+      setFile(selectedFile);
+      setPreview(URL.createObjectURL(selectedFile));
+      setDimensions("");
+    } catch (e) {
+      setFile(null);
+      setPreview("");
+      setError(e instanceof Error ? e.message : "This image could not be opened. Please try a JPG, PNG or WebP copy.");
+    } finally {
+      setBusy(false);
     }
-    setFile(selectedFile);
-    setPreview(URL.createObjectURL(selectedFile));
-    setDimensions("");
   }
 
   async function compress() {
@@ -243,7 +275,7 @@ export default function Home() {
                 </div>
               </div>
             )}
-            <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ""; }}/>
+            <input ref={inputRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={(e) => { chooseFile(e.target.files?.[0]); e.currentTarget.value = ""; }}/>
             <div className="mt-5 flex items-center gap-2 text-xs text-zinc-500"><ShieldCheck size={15} className="text-emerald-400"/> Files stay on your device. No upload or account required.</div>
           </div>
 
