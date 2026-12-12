@@ -72,7 +72,7 @@ const nav: {label:Page;icon:typeof LayoutDashboard}[]=[{label:"Overview",icon:La
 export default function Home(){
   const [page,setPage]=useState<Page>("Overview"),[store,setStore]=useState<Store>(isSupabaseConfigured?blank:seed),[ready,setReady]=useState(false),[authReady,setAuthReady]=useState(!isSupabaseConfigured),[recovery,setRecovery]=useState(false),[user,setUser]=useState<User|null>(null),[orgId,setOrgId]=useState<string|null>(null),[orgName,setOrgName]=useState("Sow Studio"),[sync,setSync]=useState("local");
   const [search,setSearch]=useState(""),[dateRange,setDateRange]=useState("This month"),[mobile,setMobile]=useState(false),[modal,setModal]=useState<Key|null>(null),[editing,setEditing]=useState<string|null>(null),[form,setForm]=useState<Record<string,string>>({}),[toast,setToast]=useState(""),[account,setAccount]=useState(false);
-  useEffect(()=>{if(!supabase){try{const saved=localStorage.getItem(STORE_KEY);if(saved)setStore({...seed,...JSON.parse(saved)});setOrgName(localStorage.getItem("sow-business-name")??"Sow Studio")}catch{}setReady(true);return}let alive=true;supabase.auth.getSession().then(({data})=>{if(alive){setUser(data.session?.user??null);setAuthReady(true)}}).catch(()=>setAuthReady(true));const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY")setRecovery(true);if(event==="SIGNED_OUT")setRecovery(false);setUser(session?.user??null);setOrgId(null);setReady(false);setSync("syncing")});return()=>{alive=false;subscription.unsubscribe()}},[]);
+  useEffect(()=>{if(!supabase){try{const saved=localStorage.getItem(STORE_KEY);if(saved)setStore({...seed,...JSON.parse(saved)});setOrgName(localStorage.getItem("sow-business-name")??"Sow Studio")}catch{}setReady(true);return}let alive=true;supabase.auth.getSession().then(({data})=>{if(alive){setUser(data.session?.user??null);if(data.session&&new URLSearchParams(window.location.search).get("password-reset")==="1")setRecovery(true);setAuthReady(true)}}).catch(()=>setAuthReady(true));const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY")setRecovery(true);if(event==="SIGNED_OUT")setRecovery(false);setUser(session?.user??null);setOrgId(null);setReady(false);setSync("syncing")});return()=>{alive=false;subscription.unsubscribe()}},[]);
   useEffect(()=>{const client=supabase;if(!client||!user)return;let alive=true;const load=async()=>{setSync("syncing");const requestedOrg=localStorage.getItem("sow-active-organization");const membershipQuery=client.from("organization_memberships").select("organization_id").eq("user_id",user.id);const {data:m,error}=await (requestedOrg?membershipQuery.eq("organization_id",requestedOrg).maybeSingle():membershipQuery.limit(1).maybeSingle());if(error||!m){if(alive){setSync("error");setToast(error?.message??"No company workspace is associated with this account.")}return}const id=String(m.organization_id);const [{data:o},{data:s,error:se}]=await Promise.all([client.from("organizations").select("name").eq("id",id).maybeSingle(),client.from("workspace_snapshots").select("data").eq("organization_id",id).maybeSingle()]);if(!alive)return;if(se){setSync("error");setToast(`Could not load records: ${se.message}`);return}setOrgId(id);setOrgName(o?.name??"My business");setStore(s?.data?{...blank,...s.data}:blank);setReady(true);setSync("synced")};load().catch(e=>{if(alive){setSync("error");setToast(e instanceof Error?e.message:"Could not load workspace")}});return()=>{alive=false}},[user]);
   useEffect(()=>{if(!isSupabaseConfigured&&ready)localStorage.setItem(STORE_KEY,JSON.stringify(store))},[store,ready]);
   useEffect(()=>{const client=supabase;if(!client||!user||!orgId||!ready)return;setSync("syncing");const timer=window.setTimeout(async()=>{const {error}=await client.from("workspace_snapshots").upsert({organization_id:orgId,data:store,updated_by:user.id},{onConflict:"organization_id"});setSync(error?"error":"synced");if(error)setToast(`Cloud save failed: ${error.message}`)},500);return()=>window.clearTimeout(timer)},[store,user,orgId,ready]);
@@ -221,7 +221,7 @@ function RecordModal({module,products,form,setForm,editing,onClose,onSave}:{modu
 }
 function Loading(){return <main className="workspace-loading"><section className="workspace-loading-card"><div className="workspace-loading-brand"><div className="brand-mark"><span>S</span></div><div><div className="brand-name">sow<span>.</span></div><div className="brand-caption">BUSINESS MANAGER</div></div></div><div className="workspace-loading-indicator"><span/></div><h1>Opening your workspace</h1><p>Securely connecting your company data…</p><div className="workspace-loading-foot"><ShieldCheck size={14}/> Your workspace stays private</div></section></main>}
 function Auth({recovery=false,onRecovered}:{recovery?:boolean;onRecovered?:()=>void}) {
-  const [mode,setMode]=useState<"login"|"signup"|"forgot"|"recovery"|"verify">(recovery?"recovery":"login");
+  const [mode,setMode]=useState<"login"|"signup"|"forgot"|"recovery"|"verify"|"updated">(recovery?"recovery":"login");
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
   const [fullName,setFullName]=useState("");
@@ -229,6 +229,7 @@ function Auth({recovery=false,onRecovered}:{recovery?:boolean;onRecovered?:()=>v
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
+  const finishRecovery=()=>{const url=new URL(window.location.href);url.searchParams.delete("password-reset");window.history.replaceState({},"",`${url.pathname}${url.search}${url.hash}`);onRecovered?.()};
   const submit=async(e:FormEvent)=>{
     e.preventDefault();
     if(!supabase||mode==="verify")return;
@@ -237,14 +238,14 @@ function Auth({recovery=false,onRecovered}:{recovery?:boolean;onRecovered?:()=>v
       if(mode==="recovery"){
         const{error}=await supabase.auth.updateUser({password});
         if(error)throw error;
-        setMessage("Your password has been updated.");onRecovered?.();
+        setPassword("");setMessage("Your password has been updated.");setMode("updated");
       }else if(mode==="signup"){
         const{data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,business_name:business},emailRedirectTo:window.location.origin}});
         if(error)throw error;
         if(data.session)setMessage("Your workspace is ready. Loading your account…");
         else{setMode("verify");setMessage(email)}
       }else if(mode==="forgot"){
-        const{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+        const{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/?password-reset=1`});
         if(error)throw error;
         setMessage("If that email is registered, a reset link will arrive shortly.");
       }else{
@@ -254,8 +255,8 @@ function Auth({recovery=false,onRecovered}:{recovery?:boolean;onRecovered?:()=>v
     }catch(e){setError(e instanceof Error?e.message:"Could not complete this request.")}
     finally{setBusy(false)}
   };
-  const heading=mode==="signup"?"Create your workspace":mode==="forgot"?"Reset your password":mode==="recovery"?"Choose a new password":mode==="verify"?"Check your inbox":"Sign in to Sow";
-  const description=mode==="signup"?"A calmer way to run your business starts here.":mode==="forgot"?"We’ll send you a secure reset link.":mode==="recovery"?"Choose a new password for your account.":mode==="verify"?"One quick step to verify your email and protect your workspace.":"Welcome back. Let’s pick up where you left off.";
+  const heading=mode==="signup"?"Create your workspace":mode==="forgot"?"Reset your password":mode==="recovery"?"Choose a new password":mode==="verify"?"Check your inbox":mode==="updated"?"Password updated":"Sign in to Sow";
+  const description=mode==="signup"?"A calmer way to run your business starts here.":mode==="forgot"?"We’ll send you a secure reset link.":mode==="recovery"?"Choose a new password for your account.":mode==="verify"?"One quick step to verify your email and protect your workspace.":mode==="updated"?"Your new password is saved. Continue to your workspace.":"Welcome back. Let’s pick up where you left off.";
   return <main className="auth-shell">
     <section className="auth-brand-side">
       <div className="auth-brand"><div className="brand-mark"><span>S</span></div><div><div className="brand-name">sow<span>.</span></div><div className="brand-caption">BUSINESS MANAGER</div></div></div>
@@ -275,16 +276,16 @@ function Auth({recovery=false,onRecovered}:{recovery?:boolean;onRecovered?:()=>v
     <section className="auth-form-side">
       <div className="auth-mobile-brand"><div className="brand-mark"><span>S</span></div><div><div className="brand-name">sow<span>.</span></div><div className="brand-caption">BUSINESS MANAGER</div></div></div>
       <div className="auth-form-card">
-        <div className="auth-form-heading"><span className="eyebrow">{mode==="signup"?"A BETTER WAY TO WORK":mode==="forgot"?"ACCOUNT RECOVERY":mode==="recovery"?"SECURE YOUR ACCOUNT":mode==="verify"?"EMAIL VERIFICATION":"WELCOME BACK"}</span><h2>{heading}</h2><p>{description}</p></div>
-        {mode==="verify"?<div className="auth-verify-panel"><div className="auth-verify-icon"><MailCheck size={24}/></div><p className="auth-verify-lead">We sent a confirmation link to</p><strong className="auth-verify-email">{message}</strong><p className="auth-verify-help">Open that email and choose <b>Confirm your email</b>. Then come back here and sign in. If it is not in your inbox, check spam or junk.</p><button className="button button-primary auth-submit" onClick={()=>{setMode("login");setMessage("");setError("")}}>Back to sign in <ArrowRight size={15}/></button><button className="auth-change-email" onClick={()=>{setMode("signup");setMessage("")}}>Use a different email</button></div>:<form className="auth-form" onSubmit={submit}>
+        <div className="auth-form-heading"><span className="eyebrow">{mode==="signup"?"A BETTER WAY TO WORK":mode==="forgot"?"ACCOUNT RECOVERY":mode==="recovery"?"SECURE YOUR ACCOUNT":mode==="verify"?"EMAIL VERIFICATION":mode==="updated"?"PASSWORD RESET COMPLETE":"WELCOME BACK"}</span><h2>{heading}</h2><p>{description}</p></div>
+        {mode==="verify"?<div className="auth-verify-panel"><div className="auth-verify-icon"><MailCheck size={24}/></div><p className="auth-verify-lead">We sent a confirmation link to</p><strong className="auth-verify-email">{message}</strong><p className="auth-verify-help">Open that email and choose <b>Confirm your email</b>. Then come back here and sign in. If it is not in your inbox, check spam or junk.</p><button className="button button-primary auth-submit" onClick={()=>{setMode("login");setMessage("");setError("")}}>Back to sign in <ArrowRight size={15}/></button><button className="auth-change-email" onClick={()=>{setMode("signup");setMessage("")}}>Use a different email</button></div>:mode==="updated"?<div className="auth-verify-panel"><div className="auth-verify-icon"><CheckCircle2 size={24}/></div><p className="auth-verify-lead">Your password was changed successfully.</p><p className="auth-verify-help">Use your new password the next time you sign in. Your current secure session can continue to your workspace.</p><button className="button button-primary auth-submit" onClick={finishRecovery}>Continue to workspace <ArrowRight size={15}/></button></div>:<form className="auth-form" onSubmit={submit}>
           {mode==="signup"&&<><label className="form-field"><span>Your name</span><input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="e.g. Ahmed Khan"/></label><label className="form-field"><span>Business name</span><input required value={business} onChange={e=>setBusiness(e.target.value)} placeholder="e.g. Sow Studio"/></label></>}
-          <label className="form-field"><span>Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></label>
+          {mode!=="recovery"&&<label className="form-field"><span>Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></label>}
           {mode!=="forgot"&&<label className="form-field"><span>Password {(mode==="signup"||mode==="recovery")&&<small>· at least 8 characters</small>}</span><input type="password" autoComplete={mode==="login"?"current-password":"new-password"} required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>}
           {mode==="login"&&<button type="button" className="auth-forgot" onClick={()=>setMode("forgot")}>Forgot password?</button>}
           {error&&<div className="auth-error"><AlertTriangle size={15}/>{error}</div>}{message&&<div className="auth-success"><CheckCircle2 size={15}/>{message}</div>}
           <button className="button button-primary auth-submit" disabled={busy}>{busy?<><span className="button-spinner"/> Please wait…</>:mode==="signup"?"Create workspace":mode==="forgot"?"Send reset link":mode==="recovery"?"Update password":"Sign in"}<ArrowRight size={15}/></button>
         </form>}
-        {mode!=="verify"&&<div className="auth-mode-switch">{mode==="login"?<>New to Sow? <button onClick={()=>{setMode("signup");setMessage("");setError("")}}>Create an account</button></>:mode==="signup"?<>Already have an account? <button onClick={()=>{setMode("login");setMessage("");setError("")}}>Sign in</button></>:<button onClick={()=>{setMode("login");setMessage("");setError("")}}>Back to sign in</button>}</div>}
+        {mode!=="verify"&&mode!=="updated"&&<div className="auth-mode-switch">{mode==="login"?<>New to Sow? <button onClick={()=>{setMode("signup");setMessage("");setError("")}}>Create an account</button></>:mode==="signup"?<>Already have an account? <button onClick={()=>{setMode("login");setMessage("");setError("")}}>Sign in</button></>:<button onClick={()=>{setMode("login");setMessage("");setError("");if(recovery)finishRecovery()}}>Back to sign in</button>}</div>}
         <div className="auth-terms"><ShieldCheck size={13}/> Your company data stays private with database-level access controls.</div>
       </div>
       <div className="auth-mobile-note"><ShieldCheck size={14}/> Secure business workspace</div>

@@ -36,6 +36,12 @@ The migrations under `supabase/migrations/` have been applied to the existing **
 
 Never put a `service_role` or secret key in a `NEXT_PUBLIC_*` variable, browser code, or Git. Current app features do not upload user files to Supabase Storage, so no Storage secret is required.
 
+## Reset a forgotten password
+
+On the sign-in screen, choose **Forgot password?**, enter the account email, and select **Send reset link**. Open the email link; Sow will show the new-password form, then confirm the successful update before returning to your workspace. The link is sent back to the current site origin, which must be included in the Supabase Auth redirect allow list.
+
+The connected Supabase project currently has no custom SMTP host configured. If reset emails do not arrive for your account, configure an email provider under Supabase Auth email/SMTP settings and keep its credentials in Supabase only (not in the app or Git). Check spam and junk folders too.
+
 The interactive first release stores module state in the RLS-protected `workspace_snapshots` table; the migrations also create normalized tables for the planned module-by-module data migration. Do not treat sample mode as proof of cloud CRUD behavior; verify with a test Supabase account before customer use.
 
 ## SEO origin
