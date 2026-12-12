@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   applicationName: siteName,
   description: siteDescription,
   category: "business",
+  verification: {
+    google: "mthvGRKFSmWf1d3IXYwSDXZSjw7eKEI4l6DNXuXz-GA",
+  },
   alternates: {
     canonical: "/",
   },
