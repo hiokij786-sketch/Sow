@@ -7,7 +7,7 @@ import {
   Activity, AlertTriangle, ArrowDownLeft, ArrowDownRight, ArrowRight, Bell, Boxes,
   BriefcaseBusiness, Building2, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronLeft,
   ChevronRight, CircleDollarSign, CircleHelp, Clock3, Download, FileBarChart2, FileText, LayoutDashboard,
-  LogOut, Menu, MoreHorizontal, Package, Pencil, Plus, Search, Send, Settings, ShieldCheck,
+  LogOut, MailCheck, Menu, MoreHorizontal, Package, Pencil, Plus, Search, Send, Settings, ShieldCheck,
   ShoppingBag, Sparkles, Trash2, TrendingDown, TrendingUp, UserRound, UserRoundPlus, Users, Wallet, X
 } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -126,6 +126,75 @@ function SettingsPage({reset,toast,cloud,businessName,onSaveName}:{reset:()=>voi
 
 function RecordModal({module,form,setForm,editing,onClose,onSave}:{module:Key;form:Record<string,string>;setForm:(v:Record<string,string>)=>void;editing:boolean;onClose:()=>void;onSave:()=>void}){return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><div className="record-modal"><div className="modal-head"><div><div className="modal-icon"><Plus size={17}/></div><div><h2>{editing?"Edit":"Add"} {meta[module].singular}</h2><p>Enter the details below. Required fields are marked with *.</p></div></div><button className="icon-button" onClick={onClose} aria-label="Close dialog"><X size={18}/></button></div><div className="modal-body"><div className="form-grid">{meta[module].fields.map(f=><label className="form-field" key={f.key}><span>{f.label}{f.key!=="method"&&<i> *</i>}</span>{f.type==="select"?<select value={form[f.key]??""} onChange={e=>setForm({...form,[f.key]:e.target.value})}>{f.options?.map(x=><option key={x}>{x}</option>)}</select>:<input type={f.type??"text"} value={form[f.key]??""} onChange={e=>setForm({...form,[f.key]:e.target.value})} placeholder={`Enter ${f.label.toLowerCase()}`} min={f.type==="number"?"0":undefined}/>}</label>)}</div><div className="modal-footnote"><ShieldCheck size={14}/>{isSupabaseConfigured?"Saved to your company workspace.":"Saved to this browser sample workspace."}</div></div><div className="modal-actions"><button className="button button-secondary" onClick={onClose}>Cancel</button><button className="button button-primary" onClick={onSave}><Check size={15}/>{editing?"Save changes":`Add ${meta[module].singular}`}</button></div></div></div>}
 function Loading(){return <div className="auth-loading"><div className="brand-mark"><span>S</span></div><strong>Opening your secure workspace…</strong><span className="loading-spinner"/></div>}
-function Auth({recovery=false,onRecovered}:{recovery?:boolean;onRecovered?:()=>void}){const [mode,setMode]=useState<"login"|"signup"|"forgot"|"recovery">(recovery?"recovery":"login"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[fullName,setFullName]=useState(""),[business,setBusiness]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[error,setError]=useState("");const submit=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;setBusy(true);setError("");setMessage("");try{if(mode==="recovery"){const{error}=await supabase.auth.updateUser({password});if(error)throw error;setMessage("Your password has been updated.");onRecovered?.()}else if(mode==="signup"){const{data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,business_name:business},emailRedirectTo:window.location.origin}});if(error)throw error;setMessage(data.session?"Workspace created. Loading your account…":"Check your email to confirm your account, then sign in.")}else if(mode==="forgot"){const{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});if(error)throw error;setMessage("If that email is registered, a reset link will arrive shortly.")}else{const{error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error}}catch(e){setError(e instanceof Error?e.message:"Could not complete this request.")}finally{setBusy(false)}};return <main className="auth-shell"><section className="auth-brand-side"><div className="auth-brand"><div className="brand-mark"><span>S</span></div><div><div className="brand-name">sow<span>.</span></div><div className="brand-caption">BUSINESS MANAGER</div></div></div><div className="auth-brand-copy"><span className="auth-kicker"><span/> YOUR BUSINESS, IN SYNC</span><h1>More clarity.<br/>Less busywork.</h1><p>Sales, customers, cash flow, and your team — together in one thoughtful workspace.</p><div className="auth-benefits"><div><span><Check size={15}/></span> See the full picture of your business</div><div><span><Check size={15}/></span> Keep company data private</div><div><span><Check size={15}/></span> Make everyday decisions with confidence</div></div></div><div className="auth-side-footer"><ShieldCheck size={14}/> Protected by Supabase workspace policies</div></section><section className="auth-form-side"><div className="auth-form-card"><div className="auth-form-heading"><span className="eyebrow">{mode==="signup"?"GET STARTED":mode==="forgot"?"ACCOUNT RECOVERY":mode==="recovery"?"SECURE YOUR ACCOUNT":"WELCOME BACK"}</span><h2>{mode==="signup"?"Create your workspace":mode==="forgot"?"Reset your password":mode==="recovery"?"Choose a new password":"Sign in to Sow"}</h2><p>{mode==="signup"?"Start managing your business in one place.":mode==="forgot"?"We’ll send you a secure reset link.":mode==="recovery"?"Choose a new password for your account.":"Enter your details to continue."}</p></div><form className="auth-form" onSubmit={submit}>{mode==="signup"&&<><label className="form-field"><span>Your name</span><input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="e.g. Ahmed Khan"/></label><label className="form-field"><span>Business name</span><input required value={business} onChange={e=>setBusiness(e.target.value)} placeholder="e.g. Sow Studio"/></label></>}<label className="form-field"><span>Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></label>{mode!=="forgot"&&<label className="form-field"><span>Password {(mode==="signup"||mode==="recovery")&&<small>· at least 8 characters</small>}</span><input type="password" autoComplete={mode==="login"?"current-password":"new-password"} required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••"/></label>}{mode==="login"&&<button type="button" className="auth-forgot" onClick={()=>setMode("forgot")}>Forgot password?</button>}{error&&<div className="auth-error"><AlertTriangle size={15}/>{error}</div>}{message&&<div className="auth-success"><CheckCircle2 size={15}/>{message}</div>}<button className="button button-primary auth-submit" disabled={busy}>{busy?<><span className="button-spinner"/> Please wait…</>:mode==="signup"?"Create account":mode==="forgot"?"Send reset link":mode==="recovery"?"Update password":"Sign in"}<ArrowRight size={15}/></button></form><div className="auth-mode-switch">{mode==="login"?<>New to Sow? <button onClick={()=>setMode("signup")}>Create an account</button></>:mode==="signup"?<>Already have an account? <button onClick={()=>setMode("login")}>Sign in</button></>:<button onClick={()=>setMode("login")}>Back to sign in</button>}</div><div className="auth-terms">Your company data is isolated using database row-level security policies.</div></div><div className="auth-mobile-note"><ShieldCheck size={14}/> Secure business workspace</div></section></main>}
-
+function Auth({recovery=false,onRecovered}:{recovery?:boolean;onRecovered?:()=>void}) {
+  const [mode,setMode]=useState<"login"|"signup"|"forgot"|"recovery"|"verify">(recovery?"recovery":"login");
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const [fullName,setFullName]=useState("");
+  const [business,setBusiness]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState("");
+  const [error,setError]=useState("");
+  const submit=async(e:FormEvent)=>{
+    e.preventDefault();
+    if(!supabase||mode==="verify")return;
+    setBusy(true);setError("");setMessage("");
+    try{
+      if(mode==="recovery"){
+        const{error}=await supabase.auth.updateUser({password});
+        if(error)throw error;
+        setMessage("Your password has been updated.");onRecovered?.();
+      }else if(mode==="signup"){
+        const{data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,business_name:business},emailRedirectTo:window.location.origin}});
+        if(error)throw error;
+        if(data.session)setMessage("Your workspace is ready. Loading your account…");
+        else{setMode("verify");setMessage(email)}
+      }else if(mode==="forgot"){
+        const{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+        if(error)throw error;
+        setMessage("If that email is registered, a reset link will arrive shortly.");
+      }else{
+        const{error}=await supabase.auth.signInWithPassword({email,password});
+        if(error)throw error;
+      }
+    }catch(e){setError(e instanceof Error?e.message:"Could not complete this request.")}
+    finally{setBusy(false)}
+  };
+  const heading=mode==="signup"?"Create your workspace":mode==="forgot"?"Reset your password":mode==="recovery"?"Choose a new password":mode==="verify"?"Check your inbox":"Sign in to Sow";
+  const description=mode==="signup"?"A calmer way to run your business starts here.":mode==="forgot"?"We’ll send you a secure reset link.":mode==="recovery"?"Choose a new password for your account.":mode==="verify"?"One quick step to verify your email and protect your workspace.":"Welcome back. Let’s pick up where you left off.";
+  return <main className="auth-shell">
+    <section className="auth-brand-side">
+      <div className="auth-brand"><div className="brand-mark"><span>S</span></div><div><div className="brand-name">sow<span>.</span></div><div className="brand-caption">BUSINESS MANAGER</div></div></div>
+      <div className="auth-brand-copy">
+        <span className="auth-kicker"><span/> YOUR BUSINESS, IN SYNC</span>
+        <h1>Good work starts<br/>with a clearer view.</h1>
+        <p>Bring sales, customers, cash flow, and your team together in one calm, capable workspace.</p>
+        <div className="auth-benefits"><div><span><Check size={15}/></span> See the full picture of your business</div><div><span><Check size={15}/></span> Keep company data private</div><div><span><Check size={15}/></span> Make everyday decisions with confidence</div></div>
+        <div className="auth-visual" aria-hidden="true">
+          <div className="auth-visual-top"><span className="auth-visual-mark"><Activity size={14}/></span><span>WORKSPACE PREVIEW<small>Illustrative dashboard</small></span><i>PREVIEW</i></div>
+          <div className="auth-visual-content"><div><span>Example monthly revenue</span><strong>PKR 842,500</strong><small><TrendingUp size={12}/> Sample figures <em>for illustration</em></small></div><div className="auth-visual-chart"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div></div>
+          <div className="auth-visual-bottom"><span className="auth-visual-dot"/><span>Everything in one place</span><span className="auth-visual-lock"><ShieldCheck size={12}/> Private by design</span></div>
+        </div>
+      </div>
+      <div className="auth-side-footer"><ShieldCheck size={14}/> Protected by Supabase workspace policies</div>
+    </section>
+    <section className="auth-form-side">
+      <div className="auth-mobile-brand"><div className="brand-mark"><span>S</span></div><div><div className="brand-name">sow<span>.</span></div><div className="brand-caption">BUSINESS MANAGER</div></div></div>
+      <div className="auth-form-card">
+        <div className="auth-form-heading"><span className="eyebrow">{mode==="signup"?"A BETTER WAY TO WORK":mode==="forgot"?"ACCOUNT RECOVERY":mode==="recovery"?"SECURE YOUR ACCOUNT":mode==="verify"?"EMAIL VERIFICATION":"WELCOME BACK"}</span><h2>{heading}</h2><p>{description}</p></div>
+        {mode==="verify"?<div className="auth-verify-panel"><div className="auth-verify-icon"><MailCheck size={24}/></div><p className="auth-verify-lead">We sent a confirmation link to</p><strong className="auth-verify-email">{message}</strong><p className="auth-verify-help">Open that email and choose <b>Confirm your email</b>. Then come back here and sign in. If it is not in your inbox, check spam or junk.</p><button className="button button-primary auth-submit" onClick={()=>{setMode("login");setMessage("");setError("")}}>Back to sign in <ArrowRight size={15}/></button><button className="auth-change-email" onClick={()=>{setMode("signup");setMessage("")}}>Use a different email</button></div>:<form className="auth-form" onSubmit={submit}>
+          {mode==="signup"&&<><label className="form-field"><span>Your name</span><input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="e.g. Ahmed Khan"/></label><label className="form-field"><span>Business name</span><input required value={business} onChange={e=>setBusiness(e.target.value)} placeholder="e.g. Sow Studio"/></label></>}
+          <label className="form-field"><span>Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></label>
+          {mode!=="forgot"&&<label className="form-field"><span>Password {(mode==="signup"||mode==="recovery")&&<small>· at least 8 characters</small>}</span><input type="password" autoComplete={mode==="login"?"current-password":"new-password"} required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></label>}
+          {mode==="login"&&<button type="button" className="auth-forgot" onClick={()=>setMode("forgot")}>Forgot password?</button>}
+          {error&&<div className="auth-error"><AlertTriangle size={15}/>{error}</div>}{message&&<div className="auth-success"><CheckCircle2 size={15}/>{message}</div>}
+          <button className="button button-primary auth-submit" disabled={busy}>{busy?<><span className="button-spinner"/> Please wait…</>:mode==="signup"?"Create workspace":mode==="forgot"?"Send reset link":mode==="recovery"?"Update password":"Sign in"}<ArrowRight size={15}/></button>
+        </form>}
+        {mode!=="verify"&&<div className="auth-mode-switch">{mode==="login"?<>New to Sow? <button onClick={()=>{setMode("signup");setMessage("");setError("")}}>Create an account</button></>:mode==="signup"?<>Already have an account? <button onClick={()=>{setMode("login");setMessage("");setError("")}}>Sign in</button></>:<button onClick={()=>{setMode("login");setMessage("");setError("")}}>Back to sign in</button>}</div>}
+        <div className="auth-terms"><ShieldCheck size={13}/> Your company data stays private with database-level access controls.</div>
+      </div>
+      <div className="auth-mobile-note"><ShieldCheck size={14}/> Secure business workspace</div>
+    </section>
+  </main>;
+}
 function SetupRequired(){return <main className="auth-shell"><section className="auth-brand-side"><div className="auth-brand"><div className="brand-mark"><span>S</span></div><div><div className="brand-name">sow<span>.</span></div><div className="brand-caption">BUSINESS MANAGER</div></div></div><div className="auth-brand-copy"><span className="auth-kicker"><span/> PRODUCTION SETUP</span><h1>One last step<br/>before launch.</h1><p>Connect this deployment to the Sow Supabase project to enable secure sign-in and company-isolated data.</p><div className="auth-benefits"><div><span><ShieldCheck size={15}/></span> Production does not fall back to sample data</div><div><span><Check size={15}/></span> Your environment key stays out of source code</div></div></div><div className="auth-side-footer"><ShieldCheck size={14}/> No business data is available until Supabase is configured</div></section><section className="auth-form-side"><div className="auth-form-card"><div className="auth-form-heading"><span className="eyebrow">DEPLOYMENT CHECKLIST</span><h2>Supabase needs connecting</h2><p>Add the public environment values in your Vercel project settings, then redeploy.</p></div><div className="setup-checklist"><div><span>1</span><p><strong>NEXT_PUBLIC_SUPABASE_URL</strong><small>https://pomzyhderuitipjdtnkr.supabase.co</small></p></div><div><span>2</span><p><strong>NEXT_PUBLIC_SUPABASE_ANON_KEY</strong><small>Use the Supabase publishable/anon key — never the service role key.</small></p></div><div><span>3</span><p><strong>Redeploy and set Auth redirects</strong><small>Add your Vercel domain to Supabase Auth redirect URLs.</small></p></div></div><div className="auth-terms">These settings belong in Vercel environment variables, not committed source files.</div></div></section></main>}
