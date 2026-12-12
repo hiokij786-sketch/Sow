@@ -5,6 +5,23 @@ import { ArrowDownToLine, CheckCircle2, FileImage, ImagePlus, Loader2, ShieldChe
 
 type Format = "image/webp" | "image/jpeg" | "image/png";
 
+
+function loadImageElement(blob: Blob): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(blob);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(image);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Your browser could not decode this image. It may use an unsupported format or be damaged. Try exporting it as JPG, PNG, or WebP."));
+    };
+    image.src = objectUrl;
+  });
+}
+
 function formatBytes(bytes: number) {
   if (bytes < 1024) return bytes + " B";
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
@@ -49,23 +66,23 @@ export default function Home() {
     setBusy(true);
     let selectedFile = next;
     try {
-      // Some phones provide HEIC/HEIF files with a blank or generic MIME type.
-      // Inspect the ISO-BMFF file signature instead of relying on the filename.
-      const header = new Uint8Array(await next.slice(0, 64).arrayBuffer());
+      // Detect formats from both the filename/MIME and the file signature.
+      // Android file pickers sometimes report application/octet-stream for photos.
+      const header = new Uint8Array(await next.slice(0, 96).arrayBuffer());
       const signature = String.fromCharCode(...header);
-      const isHeifContainer = signature.slice(4, 8) === "ftyp";
-      const brands = signature.slice(8);
-      const hasHeifBrand = /heic|heix|hevc|hevx|heim|heis|mif1|msf1/i.test(brands);
       const lowerName = next.name.toLowerCase();
       const lowerType = next.type.toLowerCase();
-      const isHeic = lowerName.endsWith(".heic") || lowerName.endsWith(".heif") ||
+      const isIsoBmff = signature.slice(4, 8) === "ftyp";
+      const brands = isIsoBmff ? signature.slice(8, 96) : "";
+      const isAvif = lowerName.endsWith(".avif") || lowerType.includes("avif") || /avif|avis/i.test(brands);
+      const isHeic = !isAvif && (
+        lowerName.endsWith(".heic") || lowerName.endsWith(".heif") ||
         lowerType.includes("heic") || lowerType.includes("heif") ||
-        (isHeifContainer && hasHeifBrand);
+        /heic|heix|hevc|hevx|heim|heis|msf1/i.test(brands) ||
+        (isIsoBmff && /mif1/i.test(brands))
+      );
 
-      if (!next.type.startsWith("image/") && !isHeic && next.type !== "") {
-        throw new Error("Please choose an image file (JPG, PNG, WebP, GIF, HEIC or HEIF).");
-      }
-
+      // Do not reject generic MIME types: verify the actual image by decoding it.
       if (isHeic) {
         const heicModule = await import("heic2any");
         const converted = await heicModule.default({ blob: next, toType: "image/jpeg", quality: 0.94 });
@@ -76,20 +93,9 @@ export default function Home() {
         setNotice("HEIC/HEIF photo converted to JPG and is ready to compress.");
       }
 
-      // Validate that the browser can actually decode the selected/converted file
-      // before displaying it as a successful upload.
-      if (typeof createImageBitmap === "function") {
-        const bitmap = await createImageBitmap(selectedFile);
-        bitmap.close();
-      } else {
-        await new Promise<void>((resolve, reject) => {
-          const testUrl = URL.createObjectURL(selectedFile);
-          const image = new Image();
-          image.onload = () => { URL.revokeObjectURL(testUrl); resolve(); };
-          image.onerror = () => { URL.revokeObjectURL(testUrl); reject(new Error("Your browser cannot read this image. Try exporting it as JPG or PNG.")); };
-          image.src = testUrl;
-        });
-      }
+      // Use the same browser decoder for validation and compression.
+      // This avoids accepting a file with one decoder and failing with another later.
+      await loadImageElement(selectedFile);
 
       setFile(selectedFile);
       setPreview(URL.createObjectURL(selectedFile));
@@ -112,39 +118,11 @@ export default function Home() {
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     setResultUrl("");
 
-    let bitmap: ImageBitmap | null = null;
-    let fallbackImage: HTMLImageElement | null = null;
-
     try {
-      let source: CanvasImageSource;
-      let originalWidth = 0;
-      let originalHeight = 0;
-
-      // Prefer ImageBitmap, but fall back to the browser's standard Image loader.
-      try {
-        if (typeof createImageBitmap !== "function") throw new Error("ImageBitmap is unavailable");
-        bitmap = await createImageBitmap(file);
-        source = bitmap;
-        originalWidth = bitmap.width;
-        originalHeight = bitmap.height;
-      } catch {
-        fallbackImage = await new Promise<HTMLImageElement>((resolve, reject) => {
-          const image = new Image();
-          const objectUrl = URL.createObjectURL(file);
-          image.onload = () => {
-            URL.revokeObjectURL(objectUrl);
-            resolve(image);
-          };
-          image.onerror = () => {
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error("This image format is not supported by your browser, or the file may be damaged. Try saving it as JPG, PNG, or WebP and upload it again."));
-          };
-          image.src = objectUrl;
-        });
-        source = fallbackImage;
-        originalWidth = fallbackImage.naturalWidth;
-        originalHeight = fallbackImage.naturalHeight;
-      }
+      // Decode with the same browser image loader used when the file is selected.
+      const source = await loadImageElement(file);
+      const originalWidth = source.naturalWidth;
+      const originalHeight = source.naturalHeight;
 
       if (!originalWidth || !originalHeight || originalWidth * originalHeight > 100_000_000) {
         throw new Error("This image is too large to process safely in your browser (maximum 100 megapixels).");
@@ -197,8 +175,6 @@ export default function Home() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Image compression failed. Please try another image.");
     } finally {
-      bitmap?.close();
-      fallbackImage = null;
       setBusy(false);
     }
   }
