@@ -57,18 +57,50 @@ export default function Home() {
     setResult(null);
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     setResultUrl("");
+
     let bitmap: ImageBitmap | null = null;
+    let fallbackImage: HTMLImageElement | null = null;
+
     try {
-      bitmap = await createImageBitmap(file);
-      const originalWidth = bitmap.width;
-      const originalHeight = bitmap.height;
+      let source: CanvasImageSource;
+      let originalWidth = 0;
+      let originalHeight = 0;
+
+      // Prefer ImageBitmap, but fall back to the browser's standard Image loader.
+      try {
+        if (typeof createImageBitmap !== "function") throw new Error("ImageBitmap is unavailable");
+        bitmap = await createImageBitmap(file);
+        source = bitmap;
+        originalWidth = bitmap.width;
+        originalHeight = bitmap.height;
+      } catch {
+        fallbackImage = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const image = new Image();
+          const objectUrl = URL.createObjectURL(file);
+          image.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve(image);
+          };
+          image.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error("This image format is not supported by your browser, or the file may be damaged. Try saving it as JPG, PNG, or WebP and upload it again."));
+          };
+          image.src = objectUrl;
+        });
+        source = fallbackImage;
+        originalWidth = fallbackImage.naturalWidth;
+        originalHeight = fallbackImage.naturalHeight;
+      }
+
       if (!originalWidth || !originalHeight || originalWidth * originalHeight > 100_000_000) {
         throw new Error("This image is too large to process safely in your browser (maximum 100 megapixels).");
       }
+
       const requestedWidth = maxWidth.trim() ? Number(maxWidth) : originalWidth;
       if (!Number.isFinite(requestedWidth) || requestedWidth < 1 || requestedWidth > 12000) {
         throw new Error("Maximum width must be between 1 and 12,000 pixels.");
       }
+
       const scale = Math.min(1, requestedWidth / originalWidth);
       const width = Math.max(1, Math.round(originalWidth * scale));
       const height = Math.max(1, Math.round(originalHeight * scale));
@@ -77,31 +109,50 @@ export default function Home() {
       canvas.height = height;
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error("Your browser could not start the image processor. Try another browser.");
+
       if (format === "image/jpeg") {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, width, height);
       }
-      ctx.drawImage(bitmap, 0, 0, width, height);
+      ctx.drawImage(source, 0, 0, width, height);
+
       const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("The browser could not create the compressed image. Try a different output format.")), format, format === "image/png" ? undefined : quality / 100);
+        canvas.toBlob(
+          (value) => value ? resolve(value) : reject(new Error("The browser could not create the compressed image. Try a different output format.")),
+          format,
+          format === "image/png" ? undefined : quality / 100
+        );
       });
+
       if (!blob.size) throw new Error("The compressed image is empty. Please try again.");
+
       setResult(blob);
       setResultUrl(URL.createObjectURL(blob));
       setDimensions(width + " × " + height);
+
+      const actualFormat = blob.type || "image/png";
       const saved = file.size - blob.size;
-      setNotice(saved > 0 ? "Done! Your image is " + formatBytes(saved) + " smaller (" + Math.round((saved / file.size) * 100) + "% saved)." : "Done! This format did not reduce the file size. Try WebP or a lower quality setting.");
+      const formatNote = actualFormat !== format
+        ? " Your browser exported " + actualFormat.replace("image/", "").toUpperCase() + " instead of the selected format."
+        : "";
+      setNotice(
+        (saved > 0
+          ? "Done! Your image is " + formatBytes(saved) + " smaller (" + Math.round((saved / file.size) * 100) + "% saved)."
+          : "Done! This format did not reduce the file size. Try WebP or a lower quality setting.") + formatNote
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Image compression failed. Please try another image.");
     } finally {
       bitmap?.close();
+      fallbackImage = null;
       setBusy(false);
     }
   }
 
   function download() {
     if (!resultUrl || !result) return;
-    const extension = format === "image/jpeg" ? "jpg" : format === "image/png" ? "png" : "webp";
+    const actualType = result.type || format;
+    const extension = actualType === "image/jpeg" ? "jpg" : actualType === "image/png" ? "png" : "webp";
     const a = document.createElement("a");
     a.href = resultUrl;
     a.download = (file?.name.replace(/\.[^.]+$/, "") || "sow-image") + "-compressed." + extension;
