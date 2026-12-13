@@ -12,6 +12,10 @@ const features = [
 
 const faqs = [
   {
+    question: "Are Sow and SowTools the same product?",
+    answer: "Yes. The product was previously presented as SowTools; its current official name is Sow Business Manager, also known as Sow.",
+  },
+  {
     question: "Is Sow free to use?",
     answer: "Yes. Sow is free for people to use. Create a workspace to organize sales, invoices, expenses, customers, inventory, team members, tasks, and reports.",
   },

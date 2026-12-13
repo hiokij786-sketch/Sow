@@ -4,6 +4,7 @@
 
 - Official website: https://sowtools.vercel.app/
 - Brand name: Sow
+- Previous public name: SowTools
 - Alternate name: Sow Business Manager
 - Product: Free-to-use Sow Business Manager
 - Audience: Small businesses and teams worldwide
