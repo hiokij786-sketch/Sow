@@ -11,7 +11,7 @@ A responsive Next.js business-management MVP for the Sow workspace. The dashboar
 - Supabase email/password sign-up, sign-in, password reset, organization onboarding, and JSON workspace cloud persistence when environment variables are present.
 - Tenant-aware schema and row-level security policies in the ordered migrations under `supabase/migrations/`.
 - A transparent local data-summary assistant; this is **not** an AI integration.
-- SEO metadata, canonical URL, Open Graph/Twitter tags, SoftwareApplication JSON-LD, web manifest, robots, sitemap, app icons, and a branded 404. Google Search Console has not been connected or verified.
+- A public marketing site with global SEO metadata, feature and educational pages, sitemap/robots, branded icons, structured data, and a branded 404. Workspace and sign-in pages are no-indexed.
 
 ## Run locally
 
@@ -44,9 +44,11 @@ The connected Supabase project currently has no custom SMTP host configured. If 
 
 The interactive first release stores module state in the RLS-protected `workspace_snapshots` table; the migrations also create normalized tables for the planned module-by-module data migration. Do not treat sample mode as proof of cloud CRUD behavior; verify with a test Supabase account before customer use.
 
-## SEO origin
+## SEO and public routes
 
-`NEXT_PUBLIC_SITE_URL` controls canonical metadata, `robots.txt`, and `sitemap.xml`. It defaults to `https://sowtools.vercel.app` and is documented in `.env.example`. The app currently publishes only its root page in the sitemap. Search Console is intentionally left untouched: no verification code was added and no sitemap was submitted.
+`NEXT_PUBLIC_SITE_URL` is the canonical site origin used for global metadata, structured data, `robots.txt`, and `sitemap.xml`. It defaults to `https://sowtools.vercel.app` and is documented in `.env.example`. The sitemap lists only public marketing, feature, and guide pages; the sign-in/workspace routes are no-indexed. A former regional marketing URL permanently redirects to the homepage and is not in the sitemap.
+
+The repository contains a Google Search Console verification meta value, but no Search Console account was accessed and verification/indexing has not been confirmed. The site owner should verify the property, submit `https://sowtools.vercel.app/sitemap.xml`, and request indexing for the key public URLs. The supplemental `/llms.txt` describes product scope and routes; it does not guarantee search or AI citations.
 
 ## Quality checks
 

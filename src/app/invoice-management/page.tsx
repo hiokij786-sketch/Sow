@@ -25,6 +25,13 @@ export default function InvoiceManagementPage() {
       { title: "Print or export", text: "Print or save an invoice as PDF, and export sales records as CSV." },
       { title: "Connect stock", text: "Link a product and quantity so saved invoice items update inventory." },
     ]}
+    howToTitle="How to create and manage an invoice"
+    howToSteps={[
+      { title: "Enter customer and sale details", description: "Add the customer, description, invoice date, and subtotal." },
+      { title: "Add optional calculations", description: "Enter any discount or tax rate that applies to the record." },
+      { title: "Set status and stock", description: "Choose the payment status and optionally link a product and quantity." },
+      { title: "Save and share a copy", description: "Save the invoice, then print it or use the browser's save-to-PDF option." },
+    ]}
     faqs={[
       { question: "Can I create and print an invoice in SowTools?", answer: "Yes. You can create a sales invoice record and print it or save it as a PDF from the sales list." },
       { question: "Does SowTools process customer payments?", answer: "No. SowTools records invoice and payment status information; it does not process card or bank payments." },

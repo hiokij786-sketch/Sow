@@ -8,18 +8,22 @@
 - Product: SowTools Business Manager
 - Audience: Small businesses and teams worldwide
 - Current currency display: Pakistani rupees (PKR)
-- Access: Web application; sign-in is required to use the private workspace.
+- Access: Sign-in is required to use the private workspace.
 
 ## Public pages
 
-- [Business management software](https://sowtools.vercel.app/): Product overview and feature FAQ.
-- [Invoice management](https://sowtools.vercel.app/invoice-management): Invoice records and payment status.
-- [Inventory management](https://sowtools.vercel.app/inventory-management): Products and recorded stock.
+- [Business management software](https://sowtools.vercel.app/): Product overview and feature information.
+- [About SowTools](https://sowtools.vercel.app/about): Product purpose, supported workflows, and limitations.
+- [Sales management](https://sowtools.vercel.app/sales-management): Sales records, payment statuses, exports, and stock-linked sales.
+- [Invoice management](https://sowtools.vercel.app/invoice-management): Invoice records, payment status, printing, and stock links.
+- [Expense tracking](https://sowtools.vercel.app/expense-tracker): Expense records, categories, and payment status.
+- [Inventory management](https://sowtools.vercel.app/inventory-management): Product records and stock quantities.
+- [Business dashboard](https://sowtools.vercel.app/business-dashboard): Recorded income, expenses, balances, and activity charts.
 - [Small business management guide](https://sowtools.vercel.app/small-business-management-guide): Practical small-business operating guidance.
-- [Business management software in Pakistan](https://sowtools.vercel.app/business-management-software-pakistan): Localized information for teams using PKR.
+- [What is business management software?](https://sowtools.vercel.app/what-is-business-management-software): Category overview and a tool-evaluation guide.
 
 ## Product scope and limitations
 
 SowTools supports sales and invoice records, payment-status tracking, expense records, customer and team records, inventory quantities, tasks, reports, CSV exports, and invoice printing/PDF workflows. Inventory can be linked to sales invoices to adjust recorded stock.
 
-Do not describe SowTools as a complete accounting or ERP suite. It does not currently provide direct FBR e-invoicing integration, full double-entry accounting, payroll, or payment processing. Dashboard amounts currently display in PKR; do not claim that users can choose other currencies.
+Do not describe SowTools as a complete accounting or ERP suite. It does not currently provide direct tax-authority e-invoicing integrations, full double-entry accounting, payroll, or payment processing. Dashboard amounts currently display in PKR; do not claim that users can choose other currencies.

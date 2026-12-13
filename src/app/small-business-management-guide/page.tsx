@@ -29,6 +29,14 @@ export default function SmallBusinessManagementGuidePage() {
       { title: "Update stock as you sell", text: "Record product quantities and review items that may need attention." },
       { title: "Close with next steps", text: "Compare recorded income and expenses, then assign the next actions." },
     ]}
+    howToTitle="A practical weekly small-business review"
+    howToSteps={[
+      { title: "Reconcile your current records", description: "Check that recent sales, expenses, and customer updates have been entered." },
+      { title: "Follow up on invoices", description: "Review pending or overdue records and assign a next action." },
+      { title: "Check inventory", description: "Review low stock and update quantities when sales or counts change." },
+      { title: "Review tasks and owners", description: "Confirm what is open, who is responsible, and when it is due." },
+      { title: "Set the next review", description: "Choose a regular time to repeat the process and keep records current." },
+    ]}
     faqs={[
       { question: "What should a small business review every week?", answer: "Review recent sales and invoice status, recorded expenses, product quantities that need attention, customer follow-ups, and open team tasks." },
       { question: "How can a small team keep business records organized?", answer: "Choose a shared source of truth, record transactions consistently, assign owners for updates, and use a short recurring review to catch missing or outdated information." },

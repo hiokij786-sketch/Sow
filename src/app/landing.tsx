@@ -29,21 +29,11 @@ const faqs = [
   },
 ];
 
-const faqStructuredData = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map(({ question, answer }) => ({
-    "@type": "Question",
-    name: question,
-    acceptedAnswer: { "@type": "Answer", text: answer },
-  })),
-};
-
 export default function Landing() {
   return <main className="sow-landing">
     <header className="landing-nav">
       <Link href="/" className="landing-brand" aria-label="SowTools home"><span className="landing-mark">S</span><span>Sow<span>Tools</span></span></Link>
-      <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a><Link href="/login">Sign in</Link></nav>
+      <nav aria-label="Main navigation"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a><Link href="/about">About</Link><Link href="/login">Sign in</Link></nav>
       <Link href="/login" className="landing-nav-cta">Get started <ArrowRight size={15}/></Link>
     </header>
 
@@ -72,7 +62,7 @@ export default function Landing() {
 
     <section className="landing-about" id="business-management">
       <div className="landing-about-inner">
-        <div className="landing-about-copy"><span className="landing-eyebrow">A PRACTICAL BUSINESS MANAGER FOR TEAMS WORLDWIDE</span><h2>One business management app for the records you use every day.</h2><p>For small businesses and teams around the world, SowTools keeps sales and invoices, paid and pending expenses, customers, products, team members, and tasks in one signed-in workspace. Review activity in reports and export your records when you need them.</p><p>The app is web-based and designed for everyday small-business workflows. Dashboard amounts currently display in Pakistani rupees (PKR); SowTools helps organize business records and does not claim to replace specialist accounting, tax, or payroll software.</p><div className="landing-related-links"><Link href="/invoice-management">Explore invoice management <ArrowRight size={14}/></Link><Link href="/inventory-management">Explore inventory management <ArrowRight size={14}/></Link><Link href="/small-business-management-guide">Read the small business management guide <ArrowRight size={14}/></Link><Link href="/business-management-software-pakistan">Business software in Pakistan <ArrowRight size={14}/></Link></div></div>
+        <div className="landing-about-copy"><span className="landing-eyebrow">A PRACTICAL BUSINESS MANAGER FOR TEAMS WORLDWIDE</span><h2>One business management app for the records you use every day.</h2><p>For small businesses and teams around the world, SowTools keeps sales and invoices, paid and pending expenses, customers, products, team members, and tasks in one signed-in workspace. Review activity in reports and export your records when you need them.</p><p>The app is web-based and designed for everyday small-business workflows. Dashboard amounts currently display in Pakistani rupees (PKR); SowTools helps organize business records and does not claim to replace specialist accounting, tax, or payroll software.</p><div className="landing-related-links"><Link href="/sales-management">Explore sales management <ArrowRight size={14}/></Link><Link href="/invoice-management">Explore invoice management <ArrowRight size={14}/></Link><Link href="/expense-tracker">Explore expense tracking <ArrowRight size={14}/></Link><Link href="/inventory-management">Explore inventory management <ArrowRight size={14}/></Link><Link href="/business-dashboard">Explore the business dashboard <ArrowRight size={14}/></Link><Link href="/small-business-management-guide">Read the small business management guide <ArrowRight size={14}/></Link><Link href="/what-is-business-management-software">What is business management software? <ArrowRight size={14}/></Link><Link href="/about">About SowTools <ArrowRight size={14}/></Link></div></div>
         <div className="landing-about-list"><div><strong>Sales & invoicing</strong><span>Create sales records and follow payment status.</span></div><div><strong>Expenses & cash flow</strong><span>See recorded income, expenses, and balances.</span></div><div><strong>Inventory & customers</strong><span>Keep products, stock levels, and customer details close.</span></div><div><strong>Team, tasks & reports</strong><span>Organize shared work and review business activity.</span></div></div>
       </div>
     </section>
@@ -85,7 +75,6 @@ export default function Landing() {
     <section className="landing-how" id="how-it-works"><div><span className="landing-eyebrow">MADE FOR YOUR WORKDAY</span><h2>Start simple. Stay in control.</h2><p>Create an account, set up your business workspace, and keep your key records together. Your real business figures stay private to your signed-in workspace.</p></div><div className="landing-steps"><div><span>01</span><p><strong>Create your account</strong><small>Use your email to get started.</small></p></div><div><span>02</span><p><strong>Set up your workspace</strong><small>Add your business details and team.</small></p></div><div><span>03</span><p><strong>Manage the day-to-day</strong><small>Keep sales, cash flow, and stock organized.</small></p></div></div></section>
 
     <section className="landing-cta"><div><span className="landing-eyebrow">SOWTOOLS BUSINESS MANAGER</span><h2>Bring your business into focus.</h2><p>Start with one workspace for the work that matters every day.</p></div><Link href="/login" className="landing-primary">Get started <ArrowRight size={17}/></Link></section>
-    <footer className="landing-footer"><Link href="/" className="landing-brand"><span className="landing-mark">S</span><span>Sow<span>Tools</span></span></Link><span>Business management, made clear.</span><Link href="/login">Sign in <ArrowRight size={13}/></Link></footer>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData) }} />
+    <footer className="landing-footer"><Link href="/" className="landing-brand"><span className="landing-mark">S</span><span>Sow<span>Tools</span></span></Link><span>Business management, made clear.</span><Link href="/about">About</Link><Link href="/login">Sign in <ArrowRight size={13}/></Link></footer>
   </main>;
 }

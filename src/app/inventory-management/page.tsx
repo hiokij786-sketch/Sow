@@ -25,6 +25,13 @@ export default function InventoryManagementPage() {
       { title: "Connect to invoices", text: "Deduct linked product quantities when sales invoices are saved." },
       { title: "Export your catalogue", text: "Download product and stock records as a CSV file." },
     ]}
+    howToTitle="How to manage products and stock"
+    howToSteps={[
+      { title: "Add a product", description: "Enter the product name, item code, category, price, and starting quantity." },
+      { title: "Review stock levels", description: "Search the catalogue and check quantities or low-stock statuses." },
+      { title: "Link products to sales", description: "Choose the product and quantity on an invoice when a sale affects stock." },
+      { title: "Export a copy", description: "Download your product and stock list as CSV for additional review." },
+    ]}
     faqs={[
       { question: "What inventory details can I track?", answer: "SowTools stores product name, SKU or item code, category, stock quantity, unit price, and stock status." },
       { question: "Does stock update when I save an invoice?", answer: "If you link an inventory item and quantity to a sales invoice, saving the invoice reduces that item's recorded stock." },

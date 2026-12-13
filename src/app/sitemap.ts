@@ -1,38 +1,20 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sowtools.vercel.app";
+const publicRoutes = [
+  "/",
+  "/about",
+  "/sales-management",
+  "/invoice-management",
+  "/expense-tracker",
+  "/inventory-management",
+  "/business-dashboard",
+  "/small-business-management-guide",
+  "/what-is-business-management-software",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    {
-      url: `${siteUrl.replace(/\/$/, "")}/`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${siteUrl.replace(/\/$/, "")}/invoice-management`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl.replace(/\/$/, "")}/inventory-management`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${siteUrl.replace(/\/$/, "")}/small-business-management-guide`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${siteUrl.replace(/\/$/, "")}/business-management-software-pakistan`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-  ];
+  return publicRoutes.map((path) => ({
+    url: new URL(path, siteUrl).toString(),
+  }));
 }

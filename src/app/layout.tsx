@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sowtools.vercel.app";
-const siteName = "SowTools";
 const siteDescription =
   "Web-based business management software for small teams worldwide. Organize invoices, expenses, customers, inventory, tasks, and reports in one workspace; amounts display in PKR.";
 
@@ -17,9 +15,6 @@ export const metadata: Metadata = {
   category: "business",
   verification: {
     google: "mthvGRKFSmWf1d3IXYwSDXZSjw7eKEI4l6DNXuXz-GA",
-  },
-  alternates: {
-    canonical: "/",
   },
   robots: {
     index: true,
@@ -80,7 +75,12 @@ const structuredData = {
       name: siteName,
       alternateName: ["Sow Tools", "SowTools Business Manager"],
       url: siteUrl,
-      logo: { "@type": "ImageObject", url: `${siteUrl}/icon.svg` },
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/apple-icon`,
+        width: 180,
+        height: 180,
+      },
     },
     {
       "@type": "WebSite",

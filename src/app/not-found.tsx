@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: { absolute: "Page not found | SowTools" },
+  robots: { index: false, follow: true },
+};
 
 export default function NotFound() {
   return (
@@ -8,12 +14,12 @@ export default function NotFound() {
           <span>S</span>
         </div>
         <p className="not-found-code">404 · PAGE NOT FOUND</p>
-        <h1>This page isn’t in your workspace.</h1>
+        <h1>We can’t find that page.</h1>
         <p className="not-found-description">
-          The address may be mistyped, or the page may have moved. Head back to Sow and continue from there.
+          The address may be mistyped, or the page may have moved. Return to the SowTools homepage to continue.
         </p>
         <Link className="button button-primary" href="/">
-          Back to Sow
+          Go to SowTools
         </Link>
       </div>
     </main>

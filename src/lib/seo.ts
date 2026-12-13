@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sowtools.vercel.app";
-const siteName = "SowTools";
+import { siteName, siteUrl } from "@/lib/site";
 
 export function createPublicPageMetadata(path: string, title: string, description: string): Metadata {
-  const pageUrl = `${siteUrl}${path}`;
+  const pageUrl = new URL(path, siteUrl).toString();
   const socialTitle = `${title} | ${siteName}`;
-  const image = `${siteUrl}/opengraph-image`;
+  const image = new URL("/opengraph-image", siteUrl).toString();
 
   return {
     title,
