@@ -1,14 +1,16 @@
-import type { Metadata } from "next";
+import { createPublicPageMetadata } from "@/lib/seo";
 import FeaturePage from "../feature-page";
 
-export const metadata: Metadata = {
-  title: "Small Business Management: A Practical Weekly Guide",
-  description: "A practical small-business management routine for organizing invoices, expenses, inventory, customer records, and weekly business reviews.",
-  alternates: { canonical: "/small-business-management-guide" },
-};
+export const metadata = createPublicPageMetadata(
+  "/small-business-management-guide",
+  "Small Business Management: A Practical Weekly Guide",
+  "A practical small-business management routine for organizing invoices, expenses, inventory, customer records, and weekly business reviews.",
+);
 
 export default function SmallBusinessManagementGuidePage() {
   return <FeaturePage
+    path="/small-business-management-guide"
+    article
     eyebrow="SMALL BUSINESS MANAGEMENT GUIDE"
     title="A practical business management routine for small teams"
     summary="A simple weekly system for keeping sales, expenses, products, customer details, and team tasks up to date—without turning business admin into a full-time job."

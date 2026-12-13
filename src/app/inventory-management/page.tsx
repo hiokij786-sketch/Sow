@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { createPublicPageMetadata } from "@/lib/seo";
 import FeaturePage from "../feature-page";
 
-export const metadata: Metadata = {
-  title: "Inventory Management for Small Businesses",
-  description: "Track products, SKUs, categories, prices, and stock quantities in SowTools. Link products to sales invoices to keep inventory counts updated.",
-  alternates: { canonical: "/inventory-management" },
-};
+export const metadata = createPublicPageMetadata(
+  "/inventory-management",
+  "Inventory Management for Small Businesses",
+  "Track products, SKUs, categories, prices, and stock quantities in SowTools. Link products to sales invoices to keep inventory counts updated.",
+);
 
 export default function InventoryManagementPage() {
   return <FeaturePage
+    path="/inventory-management"
     eyebrow="INVENTORY MANAGEMENT"
     title="Small business inventory management, connected to sales"
     summary="Keep a practical product catalogue in SowTools with item codes, categories, unit prices, and stock quantities—then connect stock to sales invoices."

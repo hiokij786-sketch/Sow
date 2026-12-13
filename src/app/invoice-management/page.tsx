@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { createPublicPageMetadata } from "@/lib/seo";
 import FeaturePage from "../feature-page";
 
-export const metadata: Metadata = {
-  title: "Invoice Management for Small Businesses",
-  description: "Create and organize sales invoices in SowTools. Track payment status, record tax and discounts, print invoices, and link invoice quantities to inventory stock.",
-  alternates: { canonical: "/invoice-management" },
-};
+export const metadata = createPublicPageMetadata(
+  "/invoice-management",
+  "Invoice Management for Small Businesses",
+  "Create and organize sales invoices in SowTools. Track payment status, record tax and discounts, print invoices, and link invoice quantities to inventory stock.",
+);
 
 export default function InvoiceManagementPage() {
   return <FeaturePage
+    path="/invoice-management"
     eyebrow="INVOICE MANAGEMENT"
     title="Invoice management for small business sales"
     summary="Create clear sales and invoice records, follow paid and pending amounts, and keep invoice details connected to your SowTools business workspace."
