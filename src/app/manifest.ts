@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "SowTools Business Manager",
     short_name: "SowTools",
-    description: "Business management software for sales, invoices, expenses, customers, inventory, tasks, and reports.",
+    description: "Web-based business management software for small teams worldwide. Manage sales, invoices, expenses, customers, inventory, tasks, and reports; amounts display in PKR.",
     start_url: "/",
     scope: "/",
     display: "standalone",

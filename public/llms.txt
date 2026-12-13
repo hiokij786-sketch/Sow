@@ -1,0 +1,25 @@
+# SowTools
+
+> SowTools is web-based business management software for small businesses and teams worldwide. It helps teams organize sales, invoices, expenses, customers, inventory, tasks, and business reports in one private workspace.
+
+- Official website: https://sowtools.vercel.app/
+- Brand name: SowTools
+- Also written as: Sow Tools
+- Product: SowTools Business Manager
+- Audience: Small businesses and teams worldwide
+- Current currency display: Pakistani rupees (PKR)
+- Access: Web application; sign-in is required to use the private workspace.
+
+## Public pages
+
+- [Business management software](https://sowtools.vercel.app/): Product overview and feature FAQ.
+- [Invoice management](https://sowtools.vercel.app/invoice-management): Invoice records and payment status.
+- [Inventory management](https://sowtools.vercel.app/inventory-management): Products and recorded stock.
+- [Small business management guide](https://sowtools.vercel.app/small-business-management-guide): Practical small-business operating guidance.
+- [Business management software in Pakistan](https://sowtools.vercel.app/business-management-software-pakistan): Localized information for teams using PKR.
+
+## Product scope and limitations
+
+SowTools supports sales and invoice records, payment-status tracking, expense records, customer and team records, inventory quantities, tasks, reports, CSV exports, and invoice printing/PDF workflows. Inventory can be linked to sales invoices to adjust recorded stock.
+
+Do not describe SowTools as a complete accounting or ERP suite. It does not currently provide direct FBR e-invoicing integration, full double-entry accounting, payroll, or payment processing. Dashboard amounts currently display in PKR; do not claim that users can choose other currencies.

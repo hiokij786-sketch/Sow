@@ -34,7 +34,10 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
     apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
@@ -75,7 +78,7 @@ const structuredData = {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
       name: siteName,
-      alternateName: "Sow Tools",
+      alternateName: ["Sow Tools", "SowTools Business Manager"],
       url: siteUrl,
       logo: { "@type": "ImageObject", url: `${siteUrl}/icon.svg` },
     },
@@ -84,6 +87,7 @@ const structuredData = {
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
       name: siteName,
+      alternateName: ["Sow Tools", "SowTools Business Manager"],
       publisher: { "@id": `${siteUrl}/#organization` },
       inLanguage: "en",
     },
@@ -91,7 +95,7 @@ const structuredData = {
       "@type": "SoftwareApplication",
       "@id": `${siteUrl}/#software`,
       name: "SowTools Business Manager",
-      alternateName: ["SowTools", "Sow Tools"],
+      alternateName: ["SowTools", "Sow Tools", "SowTools Business Manager"],
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description: siteDescription,
