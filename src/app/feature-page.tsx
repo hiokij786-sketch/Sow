@@ -2,7 +2,7 @@ import Link from "next/link";
 import { siteUrl } from "@/lib/site";
 
 const relatedPages = [
-  { href: "/", label: "Business management software", text: "See the SowTools workspace overview." },
+  { href: "/", label: "Business management software", text: "See the Sow workspace overview." },
   { href: "/sales-management", label: "Sales management", text: "Record sales, invoice status, and linked stock." },
   { href: "/invoice-management", label: "Invoice management", text: "Track invoice records and payment status." },
   { href: "/expense-tracker", label: "Expense tracking", text: "Record business expenses and payment status." },
@@ -10,7 +10,7 @@ const relatedPages = [
   { href: "/business-dashboard", label: "Business dashboard", text: "Review recorded activity and business summaries." },
   { href: "/small-business-management-guide", label: "Small business guide", text: "Use a practical weekly business routine." },
   { href: "/what-is-business-management-software", label: "What is business management software?", text: "Understand the category and evaluate tools." },
-  { href: "/about", label: "About SowTools", text: "Learn what the product does and where it is limited." },
+  { href: "/about", label: "About Sow", text: "Learn what the product does and where it is limited." },
 ];
 
 type Question = { question: string; answer: string };
@@ -47,7 +47,7 @@ export default function FeaturePage({
     {
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "SowTools", item: siteUrl },
+        { "@type": "ListItem", position: 1, name: "Sow", item: siteUrl },
         { "@type": "ListItem", position: 2, name: title, item: pageUrl },
       ],
     },
@@ -69,9 +69,9 @@ export default function FeaturePage({
   return (
     <main className="sow-landing">
       <header className="landing-nav">
-        <Link href="/" className="landing-brand" aria-label="SowTools home">
+        <Link href="/" className="landing-brand" aria-label="Sow home">
           <span className="landing-mark">S</span>
-          <span>Sow<span>Tools</span></span>
+          <span>Sow</span>
         </Link>
         <nav aria-label="Main navigation">
           <Link href="/#features">Features</Link>
@@ -84,7 +84,7 @@ export default function FeaturePage({
 
       <nav className="seo-breadcrumb" aria-label="Breadcrumb">
         <ol>
-          <li><Link href="/">SowTools</Link></li>
+          <li><Link href="/">Sow</Link></li>
           <li aria-current="page">{title}</li>
         </ol>
       </nav>
@@ -95,14 +95,14 @@ export default function FeaturePage({
         <p>{summary}</p>
         <div className="landing-actions">
           <Link href="/login" className="landing-primary">Create your workspace <span aria-hidden="true">→</span></Link>
-          <Link href="/" className="landing-secondary">Explore SowTools</Link>
+          <Link href="/" className="landing-secondary">Explore Sow</Link>
         </div>
       </section>
 
       <section className="landing-about feature-seo-content">
         <div className="landing-about-inner">
           <div className="landing-about-copy">
-            <span className="landing-eyebrow">SOWTOOLS BUSINESS MANAGER</span>
+            <span className="landing-eyebrow">SOW BUSINESS MANAGER</span>
             <h2>{sectionTitle}</h2>
             {paragraphs.map((text) => <p key={text}>{text}</p>)}
             <Link href="/login" className="landing-secondary">Sign in to manage your workspace <span aria-hidden="true">→</span></Link>
@@ -122,7 +122,7 @@ export default function FeaturePage({
         <section className="landing-how feature-how-to">
           <div>
             <span className="landing-eyebrow">A SIMPLE WORKFLOW</span>
-            <h2>{howToTitle ?? "How to use this SowTools workflow"}</h2>
+            <h2>{howToTitle ?? "How to use this Sow workflow"}</h2>
           </div>
           <ol className="landing-steps">
             {howToSteps.map((step, index) => (
@@ -152,7 +152,7 @@ export default function FeaturePage({
 
       <section className="landing-related-section">
         <div className="landing-section-heading">
-          <span className="landing-eyebrow">EXPLORE SOWTOOLS</span>
+          <span className="landing-eyebrow">EXPLORE SOW</span>
           <h2>More business management resources</h2>
         </div>
         <div className="landing-related-grid">
@@ -167,7 +167,7 @@ export default function FeaturePage({
 
       <section className="landing-cta">
         <div>
-          <span className="landing-eyebrow">SOWTOOLS BUSINESS MANAGER</span>
+          <span className="landing-eyebrow">SOW BUSINESS MANAGER</span>
           <h2>Keep everyday business work together.</h2>
           <p>Start with one private workspace for your business records.</p>
         </div>
@@ -177,7 +177,7 @@ export default function FeaturePage({
       <footer className="landing-footer">
         <Link href="/" className="landing-brand">
           <span className="landing-mark">S</span>
-          <span>Sow<span>Tools</span></span>
+          <span>Sow</span>
         </Link>
         <span>Business management, made clear.</span>
         <Link href="/about">About <span aria-hidden="true">→</span></Link>

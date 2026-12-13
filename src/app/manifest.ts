@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "SowTools Business Manager",
-    short_name: "SowTools",
-    description: "Web-based business management software for small teams worldwide. Manage sales, invoices, expenses, customers, inventory, tasks, and reports; amounts display in PKR.",
+    name: "Sow Business Manager",
+    short_name: "Sow",
+    description: "Free web-based business management software for small teams worldwide. Manage sales, invoices, expenses, customers, inventory, tasks, and reports; amounts display in PKR.",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -13,12 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#f26a21",
     orientation: "any",
     icons: [
-      {
-        src: "/icon.svg",
-        sizes: "any",
-        type: "image/svg+xml",
-        purpose: "any",
-      },
+      { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
     ],
   };
 }

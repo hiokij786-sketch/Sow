@@ -1,11 +1,11 @@
-# SowTools
+# Sow
 
-> SowTools is web-based business management software for small businesses and teams worldwide. It helps teams organize sales, invoices, expenses, customers, inventory, tasks, and business reports in one private workspace.
+> Sow is free-to-use web-based business management software for small businesses and teams worldwide. It helps teams organize sales, invoices, expenses, customers, inventory, tasks, and business reports in one private workspace.
 
 - Official website: https://sowtools.vercel.app/
-- Brand name: SowTools
-- Also written as: Sow Tools
-- Product: SowTools Business Manager
+- Brand name: Sow
+- Alternate name: Sow Business Manager
+- Product: Free-to-use Sow Business Manager
 - Audience: Small businesses and teams worldwide
 - Current currency display: Pakistani rupees (PKR)
 - Access: Sign-in is required to use the private workspace.
@@ -13,7 +13,7 @@
 ## Public pages
 
 - [Business management software](https://sowtools.vercel.app/): Product overview and feature information.
-- [About SowTools](https://sowtools.vercel.app/about): Product purpose, supported workflows, and limitations.
+- [About Sow](https://sowtools.vercel.app/about): Product purpose, supported workflows, and limitations.
 - [Sales management](https://sowtools.vercel.app/sales-management): Sales records, payment statuses, exports, and stock-linked sales.
 - [Invoice management](https://sowtools.vercel.app/invoice-management): Invoice records, payment status, printing, and stock links.
 - [Expense tracking](https://sowtools.vercel.app/expense-tracker): Expense records, categories, and payment status.
@@ -24,6 +24,6 @@
 
 ## Product scope and limitations
 
-SowTools supports sales and invoice records, payment-status tracking, expense records, customer and team records, inventory quantities, tasks, reports, CSV exports, and invoice printing/PDF workflows. Inventory can be linked to sales invoices to adjust recorded stock.
+Sow supports sales and invoice records, payment-status tracking, expense records, customer and team records, inventory quantities, tasks, reports, CSV exports, and invoice printing/PDF workflows. Inventory can be linked to sales invoices to adjust recorded stock.
 
-Do not describe SowTools as a complete accounting or ERP suite. It does not currently provide direct tax-authority e-invoicing integrations, full double-entry accounting, payroll, or payment processing. Dashboard amounts currently display in PKR; do not claim that users can choose other currencies.
+Do not describe Sow as a complete accounting or ERP suite. It does not currently provide direct tax-authority e-invoicing integrations, full double-entry accounting, payroll, or payment processing. Dashboard amounts currently display in PKR; do not claim that users can choose other currencies.

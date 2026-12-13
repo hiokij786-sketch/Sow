@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "SowTools business management software — your business, in sync";
+export const alt = "Sow business management software — your business, in sync";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -39,7 +39,7 @@ export default function OpenGraphImage() {
               S
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ fontSize: 38, fontWeight: 700, letterSpacing: -2 }}>SowTools</div>
+              <div style={{ fontSize: 38, fontWeight: 700, letterSpacing: -2 }}>Sow</div>
               <div style={{ fontSize: 13, letterSpacing: 2, color: "#77716c" }}>BUSINESS MANAGER</div>
             </div>
           </div>
