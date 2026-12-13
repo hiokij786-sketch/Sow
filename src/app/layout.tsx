@@ -4,7 +4,7 @@ import "./globals.css";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sowtools.vercel.app";
 const siteName = "SowTools";
 const siteDescription =
-  "SowTools is business management software for small teams: organize sales, invoices, expenses, customers, inventory, tasks, and reports in one private workspace.";
+  "Web-based business management software for small teams worldwide. Organize invoices, expenses, customers, inventory, tasks, and reports in one workspace; amounts display in PKR.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

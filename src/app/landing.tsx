@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     question: "Who can use SowTools?",
-    answer: "SowTools is designed for small businesses and teams that want one workspace for day-to-day business records. You can create a workspace and manage access after signing in.",
+    answer: "SowTools is a web-based business manager for small businesses and teams worldwide that want one workspace for day-to-day business records. The current dashboard displays business amounts in Pakistani rupees (PKR). You can create a workspace and manage access after signing in.",
   },
   {
     question: "Can SowTools track invoices, expenses, and stock?",
@@ -49,9 +49,9 @@ export default function Landing() {
 
     <section className="landing-hero">
       <div className="landing-copy">
-        <div className="landing-eyebrow"><span/> BUSINESS MANAGEMENT SOFTWARE</div>
+        <div className="landing-eyebrow"><span/> BUSINESS MANAGEMENT FOR SMALL TEAMS WORLDWIDE</div>
         <h1>Business management software for a <em>clearer workday.</em></h1>
-        <p className="landing-lead">SowTools is a business manager for small teams. Keep sales, invoices, expenses, customers, inventory, tasks, and reports together in one private workspace.</p>
+        <p className="landing-lead">SowTools is a web-based business manager for small teams around the world. Keep sales, invoices, expenses, customers, inventory, tasks, and reports together in one private workspace. Dashboard amounts currently display in PKR.</p>
         <div className="landing-actions"><Link href="/login" className="landing-primary">Create your workspace <ArrowRight size={17}/></Link><Link href="#features" className="landing-secondary">Explore features</Link></div>
         <div className="landing-assurance"><span><Check size={14}/> Organized business records</span><span><ShieldCheck size={14}/> Private workspace access</span></div>
       </div>
@@ -72,7 +72,7 @@ export default function Landing() {
 
     <section className="landing-about" id="business-management">
       <div className="landing-about-inner">
-        <div className="landing-about-copy"><span className="landing-eyebrow">A PRACTICAL BUSINESS MANAGER</span><h2>One business management app for the records you use every day.</h2><p>Instead of scattering key details across separate lists, use SowTools to keep sales and invoices, paid and pending expenses, customers, products, team members, and tasks in one signed-in workspace. Review activity in reports and export your records when you need them.</p><p>SowTools is built around practical small-business workflows, with dashboard amounts displayed in Pakistani rupees (PKR). It helps organize business records; it does not claim to replace specialist accounting, tax, or payroll software.</p><div className="landing-related-links"><Link href="/invoice-management">Explore invoice management <ArrowRight size={14}/></Link><Link href="/inventory-management">Explore inventory management <ArrowRight size={14}/></Link><Link href="/small-business-management-guide">Read the small business management guide <ArrowRight size={14}/></Link><Link href="/business-management-software-pakistan">Business software in Pakistan <ArrowRight size={14}/></Link></div></div>
+        <div className="landing-about-copy"><span className="landing-eyebrow">A PRACTICAL BUSINESS MANAGER FOR TEAMS WORLDWIDE</span><h2>One business management app for the records you use every day.</h2><p>For small businesses and teams around the world, SowTools keeps sales and invoices, paid and pending expenses, customers, products, team members, and tasks in one signed-in workspace. Review activity in reports and export your records when you need them.</p><p>The app is web-based and designed for everyday small-business workflows. Dashboard amounts currently display in Pakistani rupees (PKR); SowTools helps organize business records and does not claim to replace specialist accounting, tax, or payroll software.</p><div className="landing-related-links"><Link href="/invoice-management">Explore invoice management <ArrowRight size={14}/></Link><Link href="/inventory-management">Explore inventory management <ArrowRight size={14}/></Link><Link href="/small-business-management-guide">Read the small business management guide <ArrowRight size={14}/></Link><Link href="/business-management-software-pakistan">Business software in Pakistan <ArrowRight size={14}/></Link></div></div>
         <div className="landing-about-list"><div><strong>Sales & invoicing</strong><span>Create sales records and follow payment status.</span></div><div><strong>Expenses & cash flow</strong><span>See recorded income, expenses, and balances.</span></div><div><strong>Inventory & customers</strong><span>Keep products, stock levels, and customer details close.</span></div><div><strong>Team, tasks & reports</strong><span>Organize shared work and review business activity.</span></div></div>
       </div>
     </section>
