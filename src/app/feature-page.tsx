@@ -6,6 +6,7 @@ const relatedPages = [
   { href: "/invoice-management", label: "Invoice management", text: "Track invoice records and payment status." },
   { href: "/inventory-management", label: "Inventory management", text: "Organize products and recorded stock." },
   { href: "/small-business-management-guide", label: "Small business guide", text: "Use a practical weekly business routine." },
+  { href: "/business-management-software-pakistan", label: "Business software in Pakistan", text: "See PKR-based tools for small teams." },
 ];
 
 type Question = { question: string; answer: string };
