@@ -4,12 +4,12 @@ import "./globals.css";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sowtools.vercel.app";
 const siteName = "SowTools";
 const siteDescription =
-  "SowTools business management software helps organize sales, customers, invoices, cash flow, inventory, and your team in one private workspace.";
+  "SowTools is business management software for small teams: organize sales, invoices, expenses, customers, inventory, tasks, and reports in one private workspace.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "SowTools | Business Management Software",
+    default: "SowTools Business Manager | Small Business Management Software",
     template: "%s | SowTools",
   },
   applicationName: siteName,
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName,
-    title: "SowTools | Business Management Software",
+    title: "SowTools Business Manager | Small Business Management Software",
     description: siteDescription,
     locale: "en_US",
     images: [
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SowTools | Business Management Software",
+    title: "SowTools Business Manager | Small Business Management Software",
     description: siteDescription,
     images: ["/opengraph-image"],
   },
@@ -70,13 +70,42 @@ export const viewport: Viewport = {
 
 const structuredData = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "SowTools Business Manager",
-  alternateName: "Sow Business Manager",
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  description: siteDescription,
-  url: siteUrl,
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: siteName,
+      alternateName: "Sow Tools",
+      url: siteUrl,
+      logo: { "@type": "ImageObject", url: `${siteUrl}/icon.svg` },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: siteName,
+      publisher: { "@id": `${siteUrl}/#organization` },
+      inLanguage: "en",
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${siteUrl}/#software`,
+      name: "SowTools Business Manager",
+      alternateName: ["SowTools", "Sow Tools"],
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description: siteDescription,
+      url: siteUrl,
+      publisher: { "@id": `${siteUrl}/#organization` },
+      featureList: [
+        "Sales and invoice tracking",
+        "Expense and cash-flow tracking",
+        "Customer and team records",
+        "Inventory management",
+        "Tasks and business reports",
+      ],
+    },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

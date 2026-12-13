@@ -19,7 +19,7 @@ export default function Auth({recovery=false,onRecovered}:{recovery?:boolean;onR
   useEffect(()=>{
     if(recovery||!supabase)return;
     let cancelled=false;
-    void supabase.auth.getSession().then(({data})=>{if(!cancelled&&data.session)router.replace("/")}).catch(()=>{});
+    void supabase.auth.getSession().then(({data})=>{if(!cancelled&&data.session)router.replace("/workspace")}).catch(()=>{});
     return()=>{cancelled=true};
   },[recovery,router]);
   const finishRecovery=()=>{const url=new URL(window.location.href);url.searchParams.delete("password-reset");window.history.replaceState({},"",`${url.pathname}${url.search}${url.hash}`);onRecovered?.()};
@@ -33,18 +33,18 @@ export default function Auth({recovery=false,onRecovered}:{recovery?:boolean;onR
         if(error)throw error;
         setPassword("");setMessage("Your password has been updated.");setMode("updated");
       }else if(mode==="signup"){
-        const{data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,business_name:business},emailRedirectTo:window.location.origin}});
+        const{data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,business_name:business},emailRedirectTo:`${window.location.origin}/login`}});
         if(error)throw error;
-        if(data.session){setMessage("Your workspace is ready. Loading your account…");router.replace("/")}
+        if(data.session){setMessage("Your workspace is ready. Loading your account…");router.replace("/workspace")}
         else{setMode("verify");setMessage(email)}
       }else if(mode==="forgot"){
-        const{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/?password-reset=1`});
+        const{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/login?password-reset=1`});
         if(error)throw error;
         setMessage("If that email is registered, a reset link will arrive shortly. Check spam or junk; if it still does not arrive, the project owner may need to configure SMTP email delivery.");
       }else{
         const{error}=await supabase.auth.signInWithPassword({email,password});
         if(error)throw error;
-        router.replace("/");
+        router.replace("/workspace");
       }
     }catch(e){setError(e instanceof Error?e.message:"Could not complete this request.")}
     finally{setBusy(false)}
@@ -71,7 +71,7 @@ export default function Auth({recovery=false,onRecovered}:{recovery?:boolean;onR
       <div className="auth-mobile-brand"><div className="brand-mark"><span>S</span></div><div><div className="brand-name">sow<span>.</span></div><div className="brand-caption">BUSINESS MANAGER</div></div></div>
       <div className="auth-form-card">
         <div className="auth-form-heading"><span className="eyebrow">{mode==="signup"?"A BETTER WAY TO WORK":mode==="forgot"?"ACCOUNT RECOVERY":mode==="recovery"?"SECURE YOUR ACCOUNT":mode==="verify"?"EMAIL VERIFICATION":mode==="updated"?"PASSWORD RESET COMPLETE":"WELCOME BACK"}</span><h2>{heading}</h2><p>{description}</p></div>
-        {mode==="verify"?<div className="auth-verify-panel"><div className="auth-verify-icon"><MailCheck size={24}/></div><p className="auth-verify-lead">We sent a confirmation link to</p><strong className="auth-verify-email">{message}</strong><p className="auth-verify-help">Open that email and choose <b>Confirm your email</b>. Then come back here and sign in. If it is not in your inbox, check spam or junk.</p><button className="button button-primary auth-submit" onClick={()=>{setMode("login");setMessage("");setError("")}}>Back to sign in <ArrowRight size={15}/></button><button className="auth-change-email" onClick={()=>{setMode("signup");setMessage("")}}>Use a different email</button></div>:mode==="updated"?<div className="auth-verify-panel"><div className="auth-verify-icon"><CheckCircle2 size={24}/></div><p className="auth-verify-lead">Your password was changed successfully.</p><p className="auth-verify-help">Use your new password the next time you sign in. Your current secure session can continue to your workspace.</p><button className="button button-primary auth-submit" onClick={finishRecovery}>Continue to workspace <ArrowRight size={15}/></button></div>:<form className="auth-form" onSubmit={submit}>
+        {mode==="verify"?<div className="auth-verify-panel"><div className="auth-verify-icon"><MailCheck size={24}/></div><p className="auth-verify-lead">We sent a confirmation link to</p><strong className="auth-verify-email">{message}</strong><p className="auth-verify-help">Open that email and choose <b>Confirm your email</b>. Then come back here and sign in. If it is not in your inbox, check spam or junk.</p><button className="button button-primary auth-submit" onClick={()=>{setMode("login");setMessage("");setError("")}}>Back to sign in <ArrowRight size={15}/></button><button className="auth-change-email" onClick={()=>{setMode("signup");setMessage("")}}>Use a different email</button></div>:mode==="updated"?<div className="auth-verify-panel"><div className="auth-verify-icon"><CheckCircle2 size={24}/></div><p className="auth-verify-lead">Your password was changed successfully.</p><p className="auth-verify-help">Use your new password the next time you sign in. Your current secure session can continue to your workspace.</p><button className="button button-primary auth-submit" onClick={()=>{finishRecovery();router.replace("/workspace")}}>Continue to workspace <ArrowRight size={15}/></button></div>:<form className="auth-form" onSubmit={submit}>
           {mode==="signup"&&<><label className="form-field"><span>Your name</span><input required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="e.g. Ahmed Khan"/></label><label className="form-field"><span>Business name</span><input required value={business} onChange={e=>setBusiness(e.target.value)} placeholder="e.g. Sow Studio"/></label></>}
           {mode!=="recovery"&&<label className="form-field"><span>Email address</span><input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></label>}
           {mode!=="forgot"&&<label className="form-field"><span>Password {(mode==="signup"||mode==="recovery")&&<small>· at least 8 characters</small>}</span><div className="auth-password-wrap"><input type={showPassword?"text":"password"} autoComplete={mode==="login"?"current-password":"new-password"} required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/><button type="button" className="auth-password-toggle" aria-label={showPassword?"Hide password":"Show password"} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label>}

@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Sow Business Manager",
-    short_name: "Sow",
-    description: "A calm workspace for sales, customers, inventory, cash flow, and team operations.",
+    name: "SowTools Business Manager",
+    short_name: "SowTools",
+    description: "Business management software for sales, invoices, expenses, customers, inventory, tasks, and reports.",
     start_url: "/",
     scope: "/",
     display: "standalone",
