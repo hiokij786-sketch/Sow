@@ -2,15 +2,15 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sowtools.vercel.app";
-const siteName = "Sow";
+const siteName = "SowTools";
 const siteDescription =
-  "Run your business from one calm workspace. Manage sales, customers, inventory, cash flow, and your team with Sow Business Manager.";
+  "SowTools business management software helps organize sales, customers, invoices, cash flow, inventory, and your team in one private workspace.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Sow | Business management, made clear",
-    template: "%s | Sow",
+    default: "SowTools | Business Management Software",
+    template: "%s | SowTools",
   },
   applicationName: siteName,
   description: siteDescription,
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName,
-    title: "Sow | Business management, made clear",
+    title: "SowTools | Business Management Software",
     description: siteDescription,
     locale: "en_US",
     images: [
@@ -49,13 +49,13 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Sow Business Manager — sales, customers, inventory, and cash flow in one workspace",
+        alt: "SowTools business management software for sales, customers, inventory, and cash flow",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sow | Business management, made clear",
+    title: "SowTools | Business Management Software",
     description: siteDescription,
     images: ["/opengraph-image"],
   },
@@ -71,7 +71,8 @@ export const viewport: Viewport = {
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Sow Business Manager",
+  name: "SowTools Business Manager",
+  alternateName: "Sow Business Manager",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   description: siteDescription,
